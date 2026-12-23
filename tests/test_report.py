@@ -128,6 +128,19 @@ def test_sign_flip_p_by_hand():
     assert report.paired({"x": 1.0, "y": 0.0}, {"x": 0.0, "y": 0.0})["p"] == 1.0  # one flip of one difference
 
 
+def test_incidents_that_repeat_a_fault_are_one_family_and_flip_together():
+    fam = report.fault_families()
+    assert len(fam) == 16 and len(set(fam.values())) == 10
+    assert fam["product-catalog-lock-contention"] == fam["lock-contention-with-flood"]
+    assert fam["payment-failure-50"] == fam["payment-failure-with-flood"] == fam["recommendation-cache-leak"]  # through the two-fault incident
+    assert fam["payment-failure-with-flood"] != fam["lock-contention-with-flood"]  # the shared flood is a decoy, not a fault
+    assert fam["payment-unreachable"] != fam["payment-failure-50"]
+    a, b = dict.fromkeys("vwxyz", 1.0), dict.fromkeys("vwxyz", 0.0)
+    assert report.paired(a, b)["p"] == report.paired(a, b)["p_family"] == 2 / 32
+    p = report.paired(a, b, families={"v": "f", "w": "f", "x": "f"})
+    assert (p["p"], p["p_family"]) == (2 / 32, 2 / 8)
+
+
 def test_report_has_a_paired_section_for_solver_pairs_with_records(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "HELDOUT", ())
     monkeypatch.setattr(scenarios, "load_all", lambda: [scenarios.Scenario(s, "easy", "x", {}, {}, []) for s in "ab"]
@@ -139,7 +152,7 @@ def test_report_has_a_paired_section_for_solver_pairs_with_records(tmp_path, mon
     md = report.build(out_dir=tmp_path / "out", runs_dir=runs, solvers=["heuristic", "agent-v0", "agent-v1"]).read_text(encoding="utf-8")
     sec = md.split("## Paired comparisons")[1].split("\n## ")[0]
     na = "n/a (too few incidents or no spread)"  # fault-only columns first, then the same pair with the control
-    assert f"| agent-v1 vs heuristic | 2/2 | 1 / 1 / 0 | +0.50 | {na} | 1.00 | 3/3 | +0.00 | {na} |" in sec
+    assert f"| agent-v1 vs heuristic | 2/2 | 1 / 1 / 0 | +0.50 | {na} | 1.00 | 1.00 | 3/3 | +0.00 | {na} |" in sec
     assert "agent-v0" not in sec  # no records, no row
 
 

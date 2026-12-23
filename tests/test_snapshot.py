@@ -278,7 +278,8 @@ def test_latest_rows_valid_only_skips_rows_that_failed_checks_or_the_leak_scan(t
     index = tmp_path / "index.jsonl"
     rows = [{"scenario": "a", "path": "good", "valid": True, "leaks": {}},
             {"scenario": "a", "path": "failed", "valid": False},   # a newer failed re-record
-            {"scenario": "b", "path": "leaky", "valid": True, "leaks": {"logs.jsonl.gz": ["x"]}}]
+            {"scenario": "b", "path": "leaky", "valid": True, "leaks": {"logs.jsonl.gz": ["x"]}},
+            {"scenario": "c", "path": "once-valid", "valid": True}, {"scenario": "c", "path": "once-valid", "valid": False}]
     index.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
     assert snapshot.latest_rows(index)["a"]["path"] == str(tmp_path / "failed")
     assert {k: v["path"] for k, v in snapshot.latest_rows(index, valid_only=True).items()} == {"a": str(tmp_path / "good")}

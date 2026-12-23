@@ -104,40 +104,40 @@ Grounded = cited evidence exists in the snapshot; distinctive = it also looks an
 
 ## Paired comparisons (all split, fault incidents; the last three columns add the controls)
 
-Each solver's mean score per incident, compared on the incidents both have run. Wins / ties / losses count incidents where the first solver scored higher / the same / lower, by any margin. A per-incident mean of 0.5 can mean one of two causes found or half of the runs right. The 95% interval is a percentile bootstrap over incidents (10,000 resamples, fixed seed); at this few incidents it is approximate and somewhat too narrow, and it is not given below 5 shared incidents. An interval that includes 0 means this benchmark cannot tell the two apart. p is an exact paired permutation test on the fault incidents (every sign flip of the per-incident differences), which does not share the bootstrap's narrowness. About thirty comparisons are shown with no multiple-comparison correction; an interval that only just excludes 0 is suggestive, not established. Fault-only differences ignore false alarms on the 4 controls; the last three columns include them, over the incidents both solvers have run.
+Each solver's mean score per incident, compared on the incidents both have run. Wins / ties / losses count incidents where the first solver scored higher / the same / lower, by any margin. A per-incident mean of 0.5 can mean one of two causes found or half of the runs right. The 95% interval is a percentile bootstrap over incidents (10,000 resamples, fixed seed); at this few incidents it is approximate and somewhat too narrow, and it is not given below 5 shared incidents. An interval that includes 0 means this benchmark cannot tell the two apart. p is an exact paired permutation test on the fault incidents (every sign flip of the per-incident differences), which does not share the bootstrap's narrowness. It treats the incidents as independent, but the 16 fault incidents inject only 10 separate faults or groups of faults (payment failure appears three times, lock contention twice), so p (by fault) flips incidents that share a fault together. It is the stricter test, and this project calls a difference clear only when the interval excludes 0 and p (by fault) is 0.05 or less. About thirty comparisons are shown with no multiple-comparison correction; an interval that only just excludes 0 is suggestive, not established. Fault-only differences ignore false alarms on the 4 controls; the last three columns include them, over the incidents both solvers have run.
 
-| comparison | incidents | wins / ties / losses | mean difference | 95% interval | p (permutation) | incidents (controls incl.) | mean difference (controls incl.) | 95% interval (controls incl.) |
-|---|---|---|---|---|---|---|---|---|
-| agent-v0 vs heuristic | 16/16 | 3 / 5 / 8 | -0.12 | -0.39 to +0.17 | 0.44 | 20/20 | -0.05 | -0.29 to +0.20 |
-| agent-v1 vs heuristic | 16/16 | 3 / 7 / 6 | -0.18 | -0.40 to +0.02 | 0.15 | 20/20 | -0.10 | -0.30 to +0.11 |
-| agent-v1 vs agent-v0 | 16/16 | 5 / 6 / 5 | -0.06 | -0.23 to +0.10 | 0.60 | 20/20 | -0.05 | -0.18 to +0.08 |
-| agent-v1-nopriors vs agent-v1 | 16/16 | 7 / 7 / 2 | +0.12 | +0.02 to +0.23 | 0.05 | 20/20 | +0.04 | -0.08 to +0.16 |
-| agent-v1-vague vs agent-v1 | 16/16 | 1 / 7 / 8 | -0.13 | -0.27 to -0.01 | 0.07 | 20/20 | -0.16 | -0.29 to -0.03 |
-| agent-v0-nemotron vs heuristic | 16/16 | 6 / 4 / 6 | +0.10 | -0.15 to +0.35 | 0.49 | 20/20 | -0.01 | -0.24 to +0.23 |
-| agent-v1-nemotron vs heuristic | 16/16 | 5 / 8 / 3 | +0.08 | -0.05 to +0.23 | 0.31 | 20/20 | +0.01 | -0.11 to +0.15 |
-| agent-v1-nemotron vs agent-v1 | 16/16 | 9 / 5 / 2 | +0.26 | +0.10 to +0.44 | 0.01 | 20/20 | +0.11 | -0.09 to +0.31 |
-| agent-v0-nemotron vs agent-v0 | 16/16 | 9 / 4 / 3 | +0.23 | +0.04 to +0.41 | 0.05 | 20/20 | +0.04 | -0.19 to +0.26 |
-| agent-v1-nemotron vs agent-v0-nemotron | 16/16 | 6 / 4 / 6 | -0.02 | -0.14 to +0.11 | 0.86 | 20/20 | +0.03 | -0.09 to +0.14 |
-| agent-v1-nemotron-nopriors vs agent-v1-nemotron | 16/16 | 4 / 8 / 4 | -0.01 | -0.07 to +0.06 | 1.00 | 20/20 | -0.00 | -0.07 to +0.07 |
-| agent-v1-nemotron-vague vs agent-v1-nemotron | 16/16 | 1 / 9 / 6 | -0.12 | -0.25 to -0.01 | 0.09 | 20/20 | -0.15 | -0.26 to -0.05 |
-| agent-v1-nemotron-steps30 vs agent-v1-nemotron | 16/16 | 4 / 7 / 5 | -0.04 | -0.16 to +0.06 | 0.53 | 20/20 | -0.03 | -0.14 to +0.09 |
-| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs heuristic | 16/16 | 6 / 7 / 3 | +0.14 | -0.02 to +0.33 | 0.21 | 20/20 | +0.09 | -0.05 to +0.25 |
-| agent-v0@nvidia-nemotron-3.5-super-vl-120b-a12b vs heuristic | 16/16 | 6 / 6 / 4 | +0.14 | -0.13 to +0.41 | 0.37 | 20/20 | +0.08 | -0.16 to +0.32 |
-| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v1-nemotron | 16/16 | 5 / 10 / 1 | +0.06 | -0.01 to +0.12 | 0.19 | 20/20 | +0.07 | -0.00 to +0.16 |
-| agent-v0@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v0-nemotron | 16/16 | 4 / 10 / 2 | +0.04 | -0.05 to +0.12 | 0.62 | 20/20 | +0.09 | -0.02 to +0.21 |
-| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v0@nvidia-nemotron-3.5-super-vl-120b-a12b | 16/16 | 4 / 8 / 4 | -0.00 | -0.17 to +0.17 | 1.00 | 20/20 | +0.01 | -0.14 to +0.15 |
-| agent-v1@z-ai-glm-5.3-flash vs heuristic | 16/16 | 5 / 9 / 2 | +0.14 | -0.09 to +0.38 | 0.34 | 20/20 | +0.12 | -0.09 to +0.33 |
-| agent-v1@z-ai-glm-5.3-flash vs agent-v1 | 16/16 | 9 / 5 / 2 | +0.32 | +0.09 to +0.56 | 0.03 | 20/20 | +0.21 | +0.00 to +0.43 |
-| claude-code-sonnet-5.5 vs heuristic | 16/16 | 6 / 9 / 1 | +0.27 | +0.08 to +0.50 | 0.05 | 20/20 | +0.18 | -0.03 to +0.39 |
-| claude-code-opus-5.5 vs heuristic | 16/16 | 6 / 10 / 0 | +0.28 | +0.09 to +0.49 | 0.03 | 20/20 | +0.25 | +0.06 to +0.45 |
-| claude-code-opus-5.5 vs claude-code-sonnet-5.5 | 16/16 | 3 / 12 / 1 | +0.01 | -0.12 to +0.11 | 1.00 | 20/20 | +0.06 | -0.06 to +0.17 |
-| claude-code-sonnet-5.5 vs agent-v1@z-ai-glm-5.3-flash | 16/16 | 5 / 8 / 3 | +0.14 | -0.04 to +0.33 | 0.22 | 20/20 | +0.06 | -0.13 to +0.25 |
-| claude-code-opus-5.5 vs agent-v1@z-ai-glm-5.3-flash | 16/16 | 6 / 10 / 0 | +0.14 | +0.04 to +0.28 | 0.03 | 20/20 | +0.12 | +0.00 to +0.26 |
-| agent-v1@nvidia-nemotron-3-ultra-550b-a55b vs heuristic | 16/16 | 6 / 8 / 2 | +0.22 | +0.02 to +0.44 | 0.09 | 20/20 | +0.15 | -0.02 to +0.35 |
-| agent-v1@nvidia-nemotron-3-ultra-550b-a55b vs agent-v1-nemotron | 16/16 | 6 / 9 / 1 | +0.14 | +0.03 to +0.27 | 0.08 | 20/20 | +0.14 | +0.04 to +0.25 |
-| agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b vs heuristic | 16/16 | 3 / 9 / 4 | +0.05 | -0.09 to +0.22 | 0.62 | 20/20 | -0.02 | -0.16 to +0.14 |
-| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b | 16/16 | 5 / 9 / 2 | +0.09 | -0.01 to +0.21 | 0.17 | 20/20 | +0.11 | +0.02 to +0.22 |
-| claude-code-opus-5.5 vs agent-v1@nvidia-nemotron-3-ultra-550b-a55b | 16/16 | 5 / 9 / 2 | +0.06 | -0.09 to +0.21 | 0.50 | 20/20 | +0.09 | -0.07 to +0.24 |
+| comparison | incidents | wins / ties / losses | mean difference | 95% interval | p (permutation) | p (by fault) | incidents (controls incl.) | mean difference (controls incl.) | 95% interval (controls incl.) |
+|---|---|---|---|---|---|---|---|---|---|
+| agent-v0 vs heuristic | 16/16 | 3 / 5 / 8 | -0.12 | -0.39 to +0.17 | 0.44 | 0.62 | 20/20 | -0.05 | -0.29 to +0.20 |
+| agent-v1 vs heuristic | 16/16 | 3 / 7 / 6 | -0.18 | -0.40 to +0.02 | 0.15 | 0.44 | 20/20 | -0.10 | -0.30 to +0.11 |
+| agent-v1 vs agent-v0 | 16/16 | 5 / 6 / 5 | -0.06 | -0.23 to +0.10 | 0.60 | 0.62 | 20/20 | -0.05 | -0.18 to +0.08 |
+| agent-v1-nopriors vs agent-v1 | 16/16 | 7 / 7 / 2 | +0.12 | +0.02 to +0.23 | 0.05 | 0.19 | 20/20 | +0.04 | -0.08 to +0.16 |
+| agent-v1-vague vs agent-v1 | 16/16 | 1 / 7 / 8 | -0.13 | -0.27 to -0.01 | 0.07 | 0.12 | 20/20 | -0.16 | -0.29 to -0.03 |
+| agent-v0-nemotron vs heuristic | 16/16 | 6 / 4 / 6 | +0.10 | -0.15 to +0.35 | 0.49 | 0.54 | 20/20 | -0.01 | -0.24 to +0.23 |
+| agent-v1-nemotron vs heuristic | 16/16 | 5 / 8 / 3 | +0.08 | -0.05 to +0.23 | 0.31 | 0.34 | 20/20 | +0.01 | -0.11 to +0.15 |
+| agent-v1-nemotron vs agent-v1 | 16/16 | 9 / 5 / 2 | +0.26 | +0.10 to +0.44 | 0.01 | 0.09 | 20/20 | +0.11 | -0.09 to +0.31 |
+| agent-v0-nemotron vs agent-v0 | 16/16 | 9 / 4 / 3 | +0.23 | +0.04 to +0.41 | 0.05 | 0.09 | 20/20 | +0.04 | -0.19 to +0.26 |
+| agent-v1-nemotron vs agent-v0-nemotron | 16/16 | 6 / 4 / 6 | -0.02 | -0.14 to +0.11 | 0.86 | 0.88 | 20/20 | +0.03 | -0.09 to +0.14 |
+| agent-v1-nemotron-nopriors vs agent-v1-nemotron | 16/16 | 4 / 8 / 4 | -0.01 | -0.07 to +0.06 | 1.00 | 1.00 | 20/20 | -0.00 | -0.07 to +0.07 |
+| agent-v1-nemotron-vague vs agent-v1-nemotron | 16/16 | 1 / 9 / 6 | -0.12 | -0.25 to -0.01 | 0.09 | 0.16 | 20/20 | -0.15 | -0.26 to -0.05 |
+| agent-v1-nemotron-steps30 vs agent-v1-nemotron | 16/16 | 4 / 7 / 5 | -0.04 | -0.16 to +0.06 | 0.53 | 0.41 | 20/20 | -0.03 | -0.14 to +0.09 |
+| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs heuristic | 16/16 | 6 / 7 / 3 | +0.14 | -0.02 to +0.33 | 0.21 | 0.23 | 20/20 | +0.09 | -0.05 to +0.25 |
+| agent-v0@nvidia-nemotron-3.5-super-vl-120b-a12b vs heuristic | 16/16 | 6 / 6 / 4 | +0.14 | -0.13 to +0.41 | 0.37 | 0.45 | 20/20 | +0.08 | -0.16 to +0.32 |
+| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v1-nemotron | 16/16 | 5 / 10 / 1 | +0.06 | -0.01 to +0.12 | 0.19 | 0.19 | 20/20 | +0.07 | +0.00 to +0.16 |
+| agent-v0@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v0-nemotron | 16/16 | 4 / 10 / 2 | +0.04 | -0.05 to +0.12 | 0.62 | 0.62 | 20/20 | +0.09 | -0.02 to +0.21 |
+| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v0@nvidia-nemotron-3.5-super-vl-120b-a12b | 16/16 | 4 / 8 / 4 | -0.00 | -0.17 to +0.17 | 1.00 | 1.00 | 20/20 | +0.01 | -0.14 to +0.15 |
+| agent-v1@z-ai-glm-5.3-flash vs heuristic | 16/16 | 5 / 9 / 2 | +0.14 | -0.09 to +0.38 | 0.34 | 0.31 | 20/20 | +0.12 | -0.09 to +0.33 |
+| agent-v1@z-ai-glm-5.3-flash vs agent-v1 | 16/16 | 9 / 5 / 2 | +0.32 | +0.09 to +0.56 | 0.03 | 0.09 | 20/20 | +0.21 | +0.00 to +0.43 |
+| claude-code-sonnet-5.5 vs heuristic | 16/16 | 6 / 9 / 1 | +0.27 | +0.08 to +0.50 | 0.05 | 0.09 | 20/20 | +0.18 | -0.03 to +0.39 |
+| claude-code-opus-5.5 vs heuristic | 16/16 | 6 / 10 / 0 | +0.28 | +0.09 to +0.49 | 0.03 | 0.06 | 20/20 | +0.25 | +0.06 to +0.45 |
+| claude-code-opus-5.5 vs claude-code-sonnet-5.5 | 16/16 | 3 / 12 / 1 | +0.01 | -0.12 to +0.11 | 1.00 | 1.00 | 20/20 | +0.06 | -0.06 to +0.17 |
+| claude-code-sonnet-5.5 vs agent-v1@z-ai-glm-5.3-flash | 16/16 | 5 / 8 / 3 | +0.14 | -0.04 to +0.33 | 0.22 | 0.28 | 20/20 | +0.06 | -0.13 to +0.25 |
+| claude-code-opus-5.5 vs agent-v1@z-ai-glm-5.3-flash | 16/16 | 6 / 10 / 0 | +0.14 | +0.04 to +0.28 | 0.03 | 0.12 | 20/20 | +0.12 | +0.00 to +0.26 |
+| agent-v1@nvidia-nemotron-3-ultra-550b-a55b vs heuristic | 16/16 | 6 / 8 / 2 | +0.22 | +0.02 to +0.44 | 0.09 | 0.16 | 20/20 | +0.15 | -0.02 to +0.35 |
+| agent-v1@nvidia-nemotron-3-ultra-550b-a55b vs agent-v1-nemotron | 16/16 | 6 / 9 / 1 | +0.14 | +0.03 to +0.27 | 0.08 | 0.16 | 20/20 | +0.14 | +0.04 to +0.25 |
+| agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b vs heuristic | 16/16 | 3 / 9 / 4 | +0.05 | -0.09 to +0.22 | 0.62 | 0.75 | 20/20 | -0.02 | -0.16 to +0.14 |
+| agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b vs agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b | 16/16 | 5 / 9 / 2 | +0.09 | -0.01 to +0.21 | 0.17 | 0.25 | 20/20 | +0.11 | +0.02 to +0.22 |
+| claude-code-opus-5.5 vs agent-v1@nvidia-nemotron-3-ultra-550b-a55b | 16/16 | 5 / 9 / 2 | +0.06 | -0.09 to +0.21 | 0.50 | 0.62 | 20/20 | +0.09 | -0.07 to +0.24 |
 
 ## Failure modes (all split, wrong fault-incident runs)
 

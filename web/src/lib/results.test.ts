@@ -111,8 +111,12 @@ describe("charts", () => {
     expect(strength(row("x", 0.09, 0.03))).toBe("clear");
     expect(strength(row("x", 0.09, undefined))).toBe("clear");
     const opus = row("claude-code-opus-5.5", 0.09, 0.03), ultra = row("agent-v1@nvidia-nemotron-3-ultra-550b-a55b", 0.02, 0.09);
+    const d = fixtureIndex();
+    d.paired[0].p_family = 0.06; // repeats of one fault are not independent, so p_family decides over p (0.03)
+    expect(strength(vsRuleRows(d, [d.paired[0].a])[0])).toBe("suggestive");
     expect(heroAnswer([opus, ultra])).toBe("Only the strongest models.");
-    expect(heroAnswer([ultra])).toBe("Not clearly.");
+    expect(heroAnswer([ultra])).toBe("Maybe, with the strongest models.");
+    expect(heroAnswer([row("x", -0.1, 0.5)])).toBe("Not clearly.");
     expect(heroAnswer([opus, row("agent-v1", 0.05, 0.01)])).toBe("Yes, by more than the noise.");
   });
 

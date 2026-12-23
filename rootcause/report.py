@@ -154,28 +154,51 @@ def _means(records):
     return {sid: (sum(v) / len(v), len(v)) for sid, v in by.items()}
 
 
-def paired(a, b, draws=10000, seed=0):
+def fault_families():
+    """{fault incident: family}: incidents that inject the same fault (alone, with a second fault or under a decoy flood)
+    are one family, named after its first incident. Repeats of one fault are not independent evidence."""
+    family, first = {}, {}
+    for s in scenarios.load_all():
+        if s.category == "control":
+            continue
+        faults = [f for f in s.inject.get("flags") or {} if not f.startswith("loadGenerator")]  # the flood is a decoy, not a fault
+        faults += [f"{d['action']}:{d['container']}" for d in s.inject.get("docker") or []]
+        mine = {family[first[f]] for f in faults if f in first} | {s.id}
+        family[s.id] = s.id
+        family = {k: min(mine) if v in mine else v for k, v in family.items()}  # an incident with two faults joins both families
+        for f in faults:
+            first.setdefault(f, s.id)
+    return family
+
+
+def paired(a, b, draws=10000, seed=0, families=None):
     """Compare two solvers' per-incident mean scores ({scenario: mean}) on the incidents both ran: wins/ties/losses of
     a over b, the mean difference, and a 95% percentile bootstrap CI that resamples incidents (None below MIN_PAIRED
-    incidents or when every difference is the same). None if no incident is shared."""
+    incidents or when every difference is the same). p treats incidents as independent; p_family flips the incidents of one
+    family ({scenario: family}, fault_families()) together. None if no incident is shared."""
     shared = sorted(set(a) & set(b))
     if not shared:
         return None
     d = [a[s] - b[s] for s in shared]
+    by_family = {}
+    for s, x in zip(shared, d):
+        f = (families or {}).get(s, s)
+        by_family[f] = by_family.get(f, 0.0) + x
     rng, n = random.Random(seed), len(d)
     ci = None  # too few incidents, or all differences equal: resampling would print a falsely certain interval
     if n >= MIN_PAIRED and len(set(d)) > 1:
         boot = sorted(sum(rng.choices(d, k=n)) / n for _ in range(draws))
-        ci = (boot[int(0.025 * draws)], boot[int(0.975 * draws) - 1])
+        ends = (boot[int(0.025 * draws)], boot[int(0.975 * draws) - 1])
+        ci = tuple(x if abs(x) > 1e-9 else 0.0 for x in ends)  # float noise: 1e-17 is 0, not above it
     return {"n": n, "wins": sum(x > 0 for x in d), "ties": sum(x == 0 for x in d), "losses": sum(x < 0 for x in d),
-            "mean_diff": sum(d) / n, "ci": ci, "p": sign_flip_p(d)}
+            "mean_diff": sum(d) / n, "ci": ci, "p": sign_flip_p(d), "p_family": sign_flip_p(by_family.values())}
 
 
 def sign_flip_p(d):
     """Exact two-sided paired permutation (sign-flip) p-value for the mean of the differences d: the share of the 2^k
     sign assignments of the k nonzero differences whose |sum| is at least the observed one."""
     # enumerates 2^k sums, fine for k <= ~20 incidents; switch to sampled sign flips for larger libraries
-    nz, sums = [x for x in d if x], [0.0]
+    nz, sums = [x for x in d if abs(x) > 1e-9], [0.0]
     for x in nz:
         sums = [s + x for s in sums] + [s - x for s in sums]
     obs = abs(sum(nz))
@@ -190,12 +213,13 @@ def paired_results(records):
     """[(a, b, paired() over the fault incidents, paired() over every library scenario)] for each PAIRS pair whose two
     solvers have records ({solver: records}) and share a fault incident. The report and the site both read this."""
     lib = {s.id for s in scenarios.load_all()}
-    faults = {s.id for s in scenarios.load_all() if s.category != "control"}
+    families = fault_families()
+    faults = set(families)
     out = []
     for a, b in PAIRS:
         if records.get(a) and records.get(b):
             ma, mb = ({sid: m for sid, (m, _) in _means(records[s]).items()} for s in (a, b))
-            p = paired({k: v for k, v in ma.items() if k in faults}, {k: v for k, v in mb.items() if k in faults})
+            p = paired({k: v for k, v in ma.items() if k in faults}, {k: v for k, v in mb.items() if k in faults}, families=families)
             if p:
                 out.append((a, b, p, paired({k: v for k, v in ma.items() if k in lib}, {k: v for k, v in mb.items() if k in lib})))
     return out
@@ -207,7 +231,7 @@ def _paired_section(data, solvers):
     rows, partial = [], {}
     for a, b, p, every in paired_results({s: data["records"][s] for s in solvers}):
         rows.append([f"{a} vs {b}", f"{p['n']}/{len(faults)}", f"{p['wins']} / {p['ties']} / {p['losses']}",
-                     f"{p['mean_diff']:+.2f}", _ci(p), f"{p['p']:.2f}", f"{every['n']}/{len(lib)}", f"{every['mean_diff']:+.2f}", _ci(every)])
+                     f"{p['mean_diff']:+.2f}", _ci(p), f"{p['p']:.2f}", f"{p['p_family']:.2f}", f"{every['n']}/{len(lib)}", f"{every['mean_diff']:+.2f}", _ci(every)])
         partial.update({s: note for s in (a, b) if (note := _partial(data, s, "all"))})
     return ["## Paired comparisons (all split, fault incidents; the last three columns add the controls)",
             "Each solver's mean score per incident, compared on the incidents both have run. Wins / ties / losses count "
@@ -216,10 +240,14 @@ def _paired_section(data, solvers):
             "incidents (10,000 resamples, fixed seed); at this few incidents it is approximate and somewhat too narrow, and "
             f"it is not given below {MIN_PAIRED} shared incidents. An interval that includes 0 means this benchmark cannot "
             "tell the two apart. p is an exact paired permutation test on the fault incidents (every sign flip of the "
-            "per-incident differences), which does not share the bootstrap's narrowness. About thirty comparisons are shown with no multiple-comparison correction; an interval "
+            "per-incident differences), which does not share the bootstrap's narrowness. It treats the incidents as independent, "
+            f"but the {len(faults)} fault incidents inject only {len(set(fault_families().values()))} separate faults or groups of faults (payment failure appears three "
+            "times, lock contention twice), so p (by fault) flips incidents that share a fault together. It is the stricter "
+            "test, and this project calls a difference clear only when the interval excludes 0 and p (by fault) is 0.05 or "
+            "less. About thirty comparisons are shown with no multiple-comparison correction; an interval "
             "that only just excludes 0 is suggestive, not established. Fault-only differences ignore false alarms on the "
             f"{len(lib - faults)} controls; the last three columns include them, over the incidents both solvers have run.",
-            _table(["comparison", "incidents", "wins / ties / losses", "mean difference", "95% interval", "p (permutation)",
+            _table(["comparison", "incidents", "wins / ties / losses", "mean difference", "95% interval", "p (permutation)", "p (by fault)",
                     "incidents (controls incl.)", "mean difference (controls incl.)", "95% interval (controls incl.)"], rows)
             if rows else "No pair of solvers has run a shared fault incident yet.",
             *(f"{s}: partial batch ({note})" for s, note in partial.items())]

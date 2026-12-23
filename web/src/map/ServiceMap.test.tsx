@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { it, expect } from 'vitest'
-import { PHONE_LABELS } from './layout'
+import { PHONE_LABELS, PHONE_VIEWBOX } from './layout'
 import { ServiceMap } from './ServiceMap'
 
 it('renders 16 services and 16 calls', () => {
@@ -42,4 +42,9 @@ it('crops the viewBox and labels only five services on a phone', () => {
   expect(container.querySelector('svg')).toHaveAttribute('viewBox', '20 150 520 220')
   const labels = [...container.querySelectorAll('.node text')].map((t) => t.textContent)
   expect(labels.sort()).toEqual([...PHONE_LABELS].sort())
+  const right = PHONE_VIEWBOX.split(' ').map(Number)
+  for (const m of container!.querySelectorAll('.mark')) { // 15px mono on phones: 9.1 units a character, 18 of padding
+    const end = Number(m.querySelector('rect')!.getAttribute('x')) + m.textContent!.length * 9.1 + 18
+    expect(end).toBeLessThanOrEqual(right[0] + right[2])
+  }
 })

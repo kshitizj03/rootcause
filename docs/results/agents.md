@@ -4,15 +4,15 @@
 
 ## In short
 
-- **Claude beats the simple rule (added 2026-11-10).** Claude Opus 5.5 and Sonnet 5.5 in Claude Code, with agent v1's prompt and tools, score 0.88 and 0.87 on fault incidents against the rule's 0.59 (+0.28, interval +0.09 to +0.49; +0.27, +0.08 to +0.50). Counting the controls, only Opus clears zero (+0.25, +0.06 to +0.45). See [Claude in Claude Code](#claude-in-claude-code).
-- **The largest free model is suggestively better than the rule on fault incidents, and not once false alarms count (added 2026-11-15).** Agent v1 on Nemotron 3 Ultra (550B, NVIDIA's free endpoint, this repo's loop at temperature 0) scores 0.81 on fault incidents: +0.22 over the heuristic (interval +0.02 to +0.44, permutation p = 0.09, so suggestive). With the controls counted, +0.15 (-0.02 to +0.35). It is not measurably below Opus (Opus +0.06, -0.09 to +0.21). See [Scale](#scale-a-larger-model-helps-where-a-newer-one-did-not).
+- **Claude scores highest against the simple rule, suggestively (added 2026-11-10, reworded 2026-12-23).** Claude Opus 5.5 and Sonnet 5.5 in Claude Code, with agent v1's prompt and tools, score 0.88 and 0.87 on fault incidents against the rule's 0.59 (+0.28, interval +0.09 to +0.49; +0.27, +0.08 to +0.50). The permutation test gives p = 0.03 and 0.05 with incidents taken as independent, but several repeat a fault; counted once, p = 0.06 and 0.09, so neither is clear. The same test leaves no comparison in `report.md` at 0.05 or below, the model comparisons included. Counting the controls, only Opus clears zero (+0.25, +0.06 to +0.45). See [Claude in Claude Code](#claude-in-claude-code).
+- **The largest free model is suggestively better than the rule on fault incidents, and not once false alarms count (added 2026-11-15).** Agent v1 on Nemotron 3 Ultra (550B, NVIDIA's free endpoint, this repo's loop at temperature 0) scores 0.81 on fault incidents: +0.22 over the heuristic (interval +0.02 to +0.44, permutation p = 0.09, or 0.16 with repeated faults counted once, so suggestive). With the controls counted, +0.15 (-0.02 to +0.35). It is not measurably below Opus (Opus +0.06, -0.09 to +0.21). See [Scale](#scale-a-larger-model-helps-where-a-newer-one-did-not).
 - **No other free-tier agent is clearly better than the simple rule, on five more models.** The best, v1 on Nemotron 3.5 Super and on GLM 5.3 Flash, score 0.14 above the heuristic on fault incidents, but every interval includes 0 (Nemotron 3.5's only just: -0.02 to +0.33), so this benchmark cannot tell them apart. Most of them also raise more false alarms on the no-fault controls.
 - **The model matters most on fault incidents.** With the same agent, tools and prompt, GLM 5.3 Flash scores 0.32 above Gemini 3.5 Flash-Lite (95% interval +0.09 to +0.56) and Nemotron 3 Super 0.26 above it (+0.10 to +0.44). Agent v0 shows the same Nemotron gap (+0.23, interval +0.04 to +0.41).
 - **A newer version of the same model does not measurably help; a larger one does.** Nemotron 3.5 Super against Nemotron 3 Super: +0.06 with agent v1 (interval -0.01 to +0.12) and +0.04 with v0 (-0.05 to +0.12). Nemotron 3 Ultra against Nemotron 3 Super, the version held: +0.14 (+0.03 to +0.27), and +0.14 (+0.04 to +0.25) with the controls counted. Going smaller costs false alarms: Nemotron 3.5 Super against 3.5 Lightning is +0.09 on fault incidents (-0.01 to +0.21) and +0.11 (+0.02 to +0.22) with the controls.
-- **Counting the controls shrinks the model gaps.** Over all 20 incidents, the 4 no-fault controls included, Nemotron v1 vs Gemini v1 falls to +0.11 (interval -0.09 to +0.31), because Nemotron raises far more false alarms (35% of control runs against Gemini's 0%). GLM vs Gemini stays only just positive (+0.21, interval +0.00 to +0.43).
+- **Counting the controls shrinks the model gaps.** Over all 20 incidents, the 4 no-fault controls included, Nemotron v1 vs Gemini v1 falls to +0.11 (interval -0.09 to +0.31), because Nemotron raises far more false alarms (35% of control runs against Gemini's 0%). GLM vs Gemini no longer clears zero either (+0.21, interval +0.00 to +0.43).
 - **The change-aware tools do not change accuracy; they change where it comes from.** v1's tools score the same as v0's naive tools on all three models that ran both (Nemotron -0.02, Gemini -0.06, Nemotron 3.5 -0.00; every interval includes 0). On Nemotron they score higher on silent faults, two-fault incidents and controls and lower on cross-service incidents (2-6 incidents per category, no intervals); on Gemini the categories barely move. They also make the evidence checkable.
-- **Reading the alert helps, on both models tested.** Replacing each incident's alert with one generic sentence lowers fault accuracy by 0.12 on Nemotron and 0.13 on Gemini (intervals -0.25 to -0.01 and -0.27 to -0.01; permutation p = 0.09 and 0.07, so each alone is borderline) and raises false alarms on the controls (Nemotron 35% to 70%, Gemini 0% to 25%). Counting the controls, both drops clear zero: -0.15 (interval -0.26 to -0.05) and -0.16 (-0.29 to -0.03).
-- **The two "prior" sentences in the prompt matter on Gemini, not on Nemotron.** Removing them does nothing measurable on Nemotron (-0.01, interval -0.07 to +0.06). On Gemini it raises fault accuracy by 0.12 (+0.02 to +0.23, p = 0.05): Gemini stops answering "no incident" so often. But it also starts raising false alarms on the controls, so with them counted the gain is +0.04 (-0.08 to +0.16).
+- **Reading the alert helps, on both models tested.** Replacing each incident's alert with one generic sentence lowers fault accuracy by 0.12 on Nemotron and 0.13 on Gemini (intervals -0.25 to -0.01 and -0.27 to -0.01; permutation p = 0.09 and 0.07, or 0.16 and 0.12 with repeated faults counted once, so each alone is borderline) and raises false alarms on the controls (Nemotron 35% to 70%, Gemini 0% to 25%). Counting the controls, both drops clear zero: -0.15 (interval -0.26 to -0.05) and -0.16 (-0.29 to -0.03).
+- **The two "prior" sentences in the prompt may matter on Gemini, not on Nemotron.** Removing them does nothing measurable on Nemotron (-0.01, interval -0.07 to +0.06). On Gemini it raises fault accuracy by 0.12 (+0.02 to +0.23; p = 0.05, or 0.19 with repeated faults counted once): Gemini stops answering "no incident" so often. But it also starts raising false alarms on the controls, so with them counted the gain is +0.04 (-0.08 to +0.16).
 - **A bigger step budget does not help.** With 30 steps instead of 15, Nemotron v1 mostly stops on its own (only 15% of its fault runs reach the 30-step limit), yet it scores no better (-0.04, interval -0.16 to +0.06) for 2.4 times the tokens.
 - **One run is not enough, and stated confidence overstates accuracy.** At temperature 0, all five runs of Nemotron v1 give the same top answer on only 8 of 20 incidents. Every free-tier agent states more confidence than it earns, Gemini the most (0.91 stated vs 0.53 right); the two Claude models state less (see below).
 
@@ -181,7 +181,7 @@ Temperature 0 does not make a hosted model deterministic:
 
 - **A single run would be misleading.** On 12 of 20 incidents, Nemotron v1's five runs disagree on the top answer. This is why every agent batch is planned at 5 runs (3 for the Gemini ablations) and the report averages per incident before comparing.
 - **Gemini is more repeatable but more wrong.** Its runs agree more often (0.80). The agreement includes its repeated "no incident" answers (see finding 1).
-- **Every free-tier agent is overconfident.** Stated confidence is 0.2-0.4 above accuracy. The vague alert makes this worse: accuracy drops but confidence barely moves. Confidence alone is not a usable signal for when to trust an answer; the coverage curve in `report.md` shows the same.
+- **Every free-tier agent is overconfident.** Stated confidence is 0.2-0.4 above accuracy on most of them, about 0.1 on GLM 5.3 Flash and Nemotron 3 Ultra. The vague alert makes this worse: accuracy drops but confidence barely moves. Confidence alone is not a usable signal for when to trust an answer; the coverage curve in `report.md` shows the same.
 
 ## Claude in Claude Code
 
@@ -192,15 +192,15 @@ Added 2026-11-10. `rootcause/claude_code.py` runs headless Claude Code (`claude 
 | Claude Code, Opus 5.5 | 0.88 | 0.85 | 1.00 | 0.73 / 0.87 | 37k |
 | Claude Code, Sonnet 5.5 | 0.87 | 0.55 | 0.92 | 0.60 / 0.81 | 37k |
 
-| comparison | wins / ties / losses | mean difference | 95% interval | p | with controls | 95% interval (all 20) |
-|---|---|---|---|---|---|---|
-| Opus vs heuristic | 6 / 10 / 0 | +0.28 | +0.09 to +0.49 | 0.03 | +0.25 | +0.06 to +0.45 |
-| Sonnet vs heuristic | 6 / 9 / 1 | +0.27 | +0.08 to +0.50 | 0.05 | +0.18 | -0.03 to +0.39 |
-| Opus vs Sonnet | 3 / 12 / 1 | +0.01 | -0.12 to +0.11 | 1.00 | +0.06 | -0.06 to +0.17 |
-| Opus vs GLM v1 | 6 / 10 / 0 | +0.14 | +0.04 to +0.28 | 0.03 | +0.12 | +0.00 to +0.26 |
-| Sonnet vs GLM v1 | 5 / 8 / 3 | +0.14 | -0.04 to +0.33 | 0.22 | +0.06 | -0.13 to +0.25 |
+| comparison | wins / ties / losses | mean difference | 95% interval | p | p (by fault) | with controls | 95% interval (all 20) |
+|---|---|---|---|---|---|---|---|
+| Opus vs heuristic | 6 / 10 / 0 | +0.28 | +0.09 to +0.49 | 0.03 | 0.06 | +0.25 | +0.06 to +0.45 |
+| Sonnet vs heuristic | 6 / 9 / 1 | +0.27 | +0.08 to +0.50 | 0.05 | 0.09 | +0.18 | -0.03 to +0.39 |
+| Opus vs Sonnet | 3 / 12 / 1 | +0.01 | -0.12 to +0.11 | 1.00 | 1.00 | +0.06 | -0.06 to +0.17 |
+| Opus vs GLM v1 | 6 / 10 / 0 | +0.14 | +0.04 to +0.28 | 0.03 | 0.12 | +0.12 | +0.00 to +0.26 |
+| Sonnet vs GLM v1 | 5 / 8 / 3 | +0.14 | -0.04 to +0.33 | 0.22 | 0.28 | +0.06 | -0.13 to +0.25 |
 
-- **Both beat the rule on fault incidents; with the controls counted, only Opus does.** Sonnet raised an incident on all five runs of control-3 (product-catalog latency) and on three of control-2; Opus answered control-2, the control with a real unprompted latency spike, "no incident" on all five runs.
+- **Both score above the rule on fault incidents; with the controls counted, only Opus's interval clears zero.** Sonnet raised an incident on all five runs of control-3 (product-catalog latency) and on one each of control-1 and control-2, where two more runs answered "insufficient evidence"; Opus answered control-2, the control with a real unprompted latency spike, "no incident" on all five runs.
 - **No run hit the step limit,** and no answer failed to parse.
 - **Neither is overconfident,** unlike every other agent, but both are underconfident (ECE 0.20 for Opus and 0.22 for Sonnet, against 0.08 for GLM 5.3 Flash and 0.11 for Nemotron 3 Ultra): stated confidence is below accuracy, and a confidence threshold helps (Opus is right on every run answered at confidence 0.75 or more, 53% of runs).
 - **Where they still fail:** kafka-queue-problems (0 of 5 for both: they name accounting, a Kafka consumer; the accepted answers are kafka, checkout and fraud-detection) and, for Opus, product-catalog-lock-contention (1 of 5, against Sonnet's 5 of 5).
@@ -209,7 +209,7 @@ Added 2026-11-10. `rootcause/claude_code.py` runs headless Claude Code (`claude 
 ## Models tried
 
 Besides Gemini 3.5 Flash-Lite and Nemotron 3 Super, the agents ran unchanged (prompt, tools, step limit) on four more models through `eval --model`, all on NVIDIA's free endpoint:
-- **Nemotron 3.5 Super** (`nvidia/nemotron-3.5-super-vl-120b-a12b`): agents v1 and v0, complete. It was the fastest model tried, at about 90 seconds per run.
+- **Nemotron 3.5 Super** (`nvidia/nemotron-3.5-super-vl-120b-a12b`): agents v1 and v0, complete. About 90 seconds per run.
 - **GLM 5.3 Flash** (`z-ai/glm-5.3-flash`): agent v1, complete.
 - **Nemotron 3 Ultra** (`nvidia/nemotron-3-ultra-550b-a55b`): agent v1, complete (2026-10-21). About 2.3 minutes per run.
 - **Nemotron 3.5 Lightning** (`nvidia/nemotron-3.5-lightning-30b-a3b`): agent v1, complete (2026-10-21). About 40 seconds per run.

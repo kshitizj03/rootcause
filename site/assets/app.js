@@ -114,8 +114,8 @@ function vsRulePlot(data, rows, overall) {
     h("figcaption", {}, `Each agent’s accuracy minus the simple rule’s (${rule ? pct(rule.accuracy_mean) : "n/a"}) on the same `,
       `${rows[0]?.n ?? 16} fault incidents, with a 95% bootstrap interval over incidents. `,
       rows.every((r) => r.ci[0] <= 0) ? "Every interval crosses zero: none is clearly better."
-        : "An agent is clearly better when its interval lies wholly right of zero and an exact permutation test agrees (p ≤ 0.05); " +
-          "an interval right of zero with a larger p is only suggestive, since the bootstrap runs narrow at 16 incidents. " +
+        : "An agent is clearly better when its interval lies wholly right of zero and an exact permutation test, which counts repeats of the same " +
+          "fault once, agrees (p ≤ 0.05); an interval right of zero with a larger p is only suggestive. " +
           "On the other incidents the agent and the rule score the same."));
 }
 
@@ -159,11 +159,11 @@ function categoryPlot(data, solvers, summary) {
       return h("li", { class: c === "all incidents" ? "f-row total" : "f-row" },
         h("span", { class: "f-label" }, h("span", { class: "f-name" }, label(c)),
           CATEGORIES[c] ? h("span", { class: "f-sub" }, CATEGORIES[c][1]) : null),
-        h("div", { class: "f-track", role: "img",
+        h("div", { class: "f-track", role: "img", style: `height:${Math.max(2.4, pts.length * 0.5)}rem`,
           "aria-label": `${label(c)}: ${pts.map((s) => `${solverName(s)} ${pct(summary[s][c].accuracy_mean)}`).join(", ")}` },
           [0.25, 0.5, 0.75].map((v) => h("span", { class: "f-grid", style: `left:${at(v, domain)}` })),
-          pts.map((s, i) => h("span", { class: `dot m-${modelOf(s)} t-${toolsOf(s) ?? "rule"} f-dot lane-${i}`,
-            style: `left:${at(summary[s][c].accuracy_mean, domain)}`, title: `${solverName(s)}: ${pct(summary[s][c].accuracy_mean)}` }))));
+          pts.map((s, i) => h("span", { class: `dot m-${modelOf(s)} t-${toolsOf(s) ?? "rule"} f-dot `,
+            style: `top:${(100 * (i + 0.5)) / pts.length}%;left:${at(summary[s][c].accuracy_mean, domain)}`, title: `${solverName(s)}: ${pct(summary[s][c].accuracy_mean)}` }))));
     })),
     h("div", { class: "f-axis", "aria-hidden": "true" }, h("span", { class: "f-axis-pad" }),
       h("div", { class: "f-track" }, [0, 0.25, 0.5, 0.75, 1].map((v) => h("span", { class: "f-tick", style: `left:${at(v, domain)}` }, pct(v))))),
@@ -581,7 +581,7 @@ async function renderIncident() {
     body.replaceChildren(verdictPanel(data, state.solver, run), investigation(state.solver, run));
   }
 
-  const syncURL = () => history.replaceState(null, "", `?${new URLSearchParams({ id: data.id, solver: state.solver, run: state.run })}`);
+  const syncURL = (extra) => history.replaceState(null, "", `?${new URLSearchParams({ id: data.id, solver: state.solver, run: state.run, ...extra })}`);
   const pick = () => {
     state.solver = solverPick.value;
     state.run = Number(runPick.value) || 1;
@@ -605,7 +605,7 @@ async function renderIncident() {
   draw();
   const step = Number.parseInt(query.get("step"), 10);
   if (Number.isFinite(step)) openAt(step);
-  if (Object.hasOwn(runs, state.solver) && runs[state.solver].length) syncURL();
+  if (Object.hasOwn(runs, state.solver) && runs[state.solver].length) syncURL(Number.isFinite(step) ? { step } : {});  // a shared step link stays one
   if (query.has("run") && asked !== state.run) status.textContent = `Run ${query.get("run")} was not recorded, so run ${state.run} is shown.`;
 }
 

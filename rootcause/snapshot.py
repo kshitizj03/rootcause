@@ -37,14 +37,15 @@ def is_valid(row):
 
 def latest_rows(index_path, scenario_ids=None, valid_only=False):
     """{scenario id: newest index.jsonl row that has a path}; rows without a path (failed captures) are skipped, and so
-    are invalid rows (see is_valid) when valid_only. scenario_ids, if given, restricts the result to those ids. A missing
+    are recordings whose newest row is invalid (see is_valid) when valid_only. scenario_ids, if given, restricts the result to those ids. A missing
     index gives {}.
     Each returned row's path is the snapshot directory next to the index, by the stored path's last component: rows
     hold a directory name, and older rows an absolute path from the recording machine (Windows or POSIX)."""
     index = Path(index_path)
     rows = [json.loads(l) for l in index.read_text(encoding="utf-8").splitlines() if l.strip()] if index.exists() else []
+    status = {PureWindowsPath(r["path"]).name: is_valid(r) for r in rows if r.get("path")}  # a recording's newest row decides
     latest = {r["scenario"]: {**r, "path": str(index.parent / PureWindowsPath(r["path"]).name)}  # splits on both separators
-              for r in rows if r.get("path") and (is_valid(r) or not valid_only)}  # later rows overwrite earlier ones
+              for r in rows if r.get("path") and (status[PureWindowsPath(r["path"]).name] or not valid_only)}  # later rows overwrite earlier ones
     return latest if scenario_ids is None else {i: latest[i] for i in scenario_ids if i in latest}
 
 
