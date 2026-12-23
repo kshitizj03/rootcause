@@ -20,7 +20,8 @@ export interface StoryRun {
 }
 
 export interface StoryStep {
-  eyebrow: string;
+  /** The state of the service map while this step is on screen (see map.css). */
+  map: 1 | 2 | 3 | 4 | 5;
   /** May contain <span class="ok|bad"> markup. */
   title: string;
   /** May contain <strong> markup. */

@@ -7,9 +7,8 @@ import { Hero } from './sections/Hero'
 import { Story } from './story/Story'
 import { STORY } from './story/valkey-cart'
 import { Results } from './sections/Results'
-import { Ticker } from './sections/Ticker'
-import { RunsGrid } from './sections/RunsGrid'
 import { Method } from './sections/Method'
+import { RunIt } from './sections/RunIt'
 import { Footer } from './sections/Footer'
 
 const LoadError = () => (
@@ -17,10 +16,10 @@ const LoadError = () => (
 )
 
 // A schema drift that throws in a data section must not blank the hero.
-class DataBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class DataBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? <LoadError /> : this.props.children }
+  render() { return this.state.failed ? (this.props.fallback ?? <LoadError />) : this.props.children }
 }
 
 export default function App() {
@@ -40,17 +39,18 @@ export default function App() {
       <a className="skip" href="#story">Skip to the investigation</a>
       <Nav />
       <main>
-        <Hero data={data} />
+        <Hero />
         {failed && <LoadError />}
         <Story story={STORY} />
         {data && (
           <DataBoundary>
             <Results data={data} />
-            <Ticker data={data} />
-            <RunsGrid data={data} />
           </DataBoundary>
         )}
-        <Method />
+        <DataBoundary key={data ? 'data' : 'none'} fallback={<Method data={null} />}>
+          <Method data={data} />
+        </DataBoundary>
+        <RunIt />
       </main>
       <Footer />
     </>

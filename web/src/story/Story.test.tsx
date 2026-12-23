@@ -51,7 +51,7 @@ it('the switcher works from the keyboard', async () => {
 it('under reduced motion renders the final state', () => {
   vi.mocked(useReducedMotion).mockReturnValue(true)
   const { container } = render(<Story story={STORY} />)
-  reach(4)
+  reach(3)
   const lines = container.querySelectorAll('.log .call')
   expect(lines).toHaveLength(STORY.runs[0].lines.length)
   lines.forEach((l) => expect(l).not.toHaveAttribute('aria-hidden', 'true'))
@@ -63,7 +63,7 @@ it('the log header says how many calls are shown', () => {
   expect(container.querySelector('.log .head')).toHaveTextContent('13 calls, 6 shown')
 })
 
-it('hides the log lines from screen readers until the alert', () => {
+it('hides the log lines from screen readers until the verdict', () => {
   const { container } = render(<Story story={STORY} />)
   container.querySelectorAll('.log .call').forEach((l) => expect(l).toHaveAttribute('aria-hidden', 'true'))
   expect(container.querySelector('.log')).not.toHaveAttribute('aria-live')
@@ -71,16 +71,16 @@ it('hides the log lines from screen readers until the alert', () => {
 
 it('the active step drives the map', () => {
   const { container } = render(<Story story={STORY} />)
-  reach(4)
-  expect(mapRoot(container)).toHaveAttribute('data-step', '4')
+  reach(3)
+  expect(mapRoot(container)).toHaveAttribute('data-step', '5')
   const log = container.querySelector('.log') as HTMLElement
   expect(log).toHaveAttribute('data-visible', 'true')
   expect(within(log).getByText(/service_map\(\)/)).toBeInTheDocument()
-  expect(within(log).queryByText(/waiting for the alert/)).toBeNull()
+  expect(within(log).queryByText(/waiting for the agent/)).toBeNull()
 })
 
-it('the log waits for the alert before step 4', () => {
+it('the log waits for the alert before the verdict', () => {
   render(<Story story={STORY} />)
   reach(2)
-  expect(screen.getByText('waiting for the alert…')).toBeInTheDocument()
+  expect(screen.getByText('waiting for the agent…')).toBeInTheDocument()
 })

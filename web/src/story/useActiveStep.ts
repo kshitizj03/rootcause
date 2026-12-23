@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-/** The step crossing the middle of the screen (the lower band on phones, above the pinned stage). 1-based, 0 before the first. */
+/** The step crossing the middle of the screen (on phones, the middle of the part below the pinned stage). 1-based, 0 before the first. */
 export function useActiveStep(count: number) {
   const [active, setActive] = useState(0)
   const els = useRef<(HTMLElement | null)[]>([])
@@ -15,7 +15,7 @@ export function useActiveStep(count: number) {
           if (e.isIntersecting && i >= 0) setActive(i + 1)
         }
       },
-      { rootMargin: phone ? '-78% 0px -12% 0px' : '-45% 0px -45% 0px' },
+      { rootMargin: phone ? '-60% 0px -32% 0px' : '-45% 0px -45% 0px' },
     )
     els.current.slice(0, count).forEach((el) => el && io.observe(el))
     return () => io.disconnect()

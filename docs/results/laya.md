@@ -64,4 +64,4 @@ HF_HOME=.cache/hf .cache/venv-laya/Scripts/python -I experiments/laya/predict.py
 
 On macOS/Linux use `bin/python` instead of `Scripts/python`. The `HF_HOME=... command` form is for bash; in PowerShell run `$env:HF_HOME = ".cache/hf"` first, then the command without the prefix.
 
-The first step reads the recorded snapshots in `data/`, which are not in this repository (see Data in the README). The runs here used torch 2.14.1+cu130. The checkpoints are about 1.5 GB in `.cache/hf`.
+The first step reads the recorded snapshots in `data/`, which are not in this repository (see [Setup and data](../usage.md#setup-and-data)). The runs here used torch 2.14.1+cu130. The checkpoints are about 1.5 GB in `.cache/hf`.

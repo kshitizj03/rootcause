@@ -11,14 +11,14 @@ it('a failed load keeps the hero and says the results could not be loaded', asyn
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded')
   expect(container.querySelector('#results')).toBeNull()
-  expect(container.querySelector('.ticker')).toBeNull()
-  expect(container.querySelector('.grid')).toBeNull()
+  expect(screen.getByRole('heading', { name: /^Every investigation\.\s*None hidden\.$/ })).toBeInTheDocument()
 })
 
 it('a section that throws renders the alert and keeps the h1', async () => {
   const d = fixtureIndex()
   d.summary = {} as typeof d.summary
   d.paired = null as unknown as typeof d.paired
+  d.planned_runs = null as unknown as typeof d.planned_runs
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => d })))
   vi.spyOn(console, 'error').mockImplementation(() => {})
   render(<App />)
@@ -38,7 +38,7 @@ it('scrolls a deep link into view once the data has loaded, and when the load fa
   location.hash = '#results'
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => fixtureIndex() })))
   const { container, unmount } = render(<App />)
-  await screen.findByText(/data-v4/)
+  await screen.findByRole('heading', { name: 'Only the strongest models.' })
   await vi.waitFor(() => expect(scroll.mock.contexts).toContain(container.querySelector('#results')))
   unmount()
   scroll.mockClear()
