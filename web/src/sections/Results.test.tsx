@@ -16,9 +16,10 @@ it('heading comes from heroAnswer', () => {
   expect(screen.getByRole('heading', { name: 'Only the strongest models.' })).toBeInTheDocument()
 })
 
-it('rows are ordered by mean and labelled by strength', () => {
+it('shows only the agents that stand out from the rule, and counts the rest', () => {
   const { container } = render(<Results data={fixtureIndex()} />)
-  expect(rows(container).map((r) => r.dataset.strength)).toEqual(['clear', 'none'])
+  expect(rows(container).map((r) => r.dataset.strength)).toEqual(['clear'])
+  expect(container.querySelector('.after')).toHaveTextContent("The other agent can't be told apart from the rule.")
   expect(rows(container)[0]).toHaveTextContent('Claude Opus 5.5')
   expect(rows(container)[0]).toHaveTextContent('+0.90')
 })
@@ -35,15 +36,12 @@ it('a suggestive row carries the tag', () => {
   expect(rows(container)[0]).not.toHaveTextContent('suggestive')
 })
 
-it('wins and losses are optional', () => {
+it('shows the best agents when none stands out', () => {
   const d = fixtureIndex()
-  const p = d.paired.find((x) => x.a === 'agent-v1-nemotron')!
-  delete p.wins
-  delete p.losses
+  d.paired.forEach((p) => { p.ci = [-0.2, 0.6] })
   const { container } = render(<Results data={d} />)
-  expect(rows(container)[0]).toHaveTextContent('won 2, lost 0')
-  expect(rows(container)[1]).toHaveTextContent('55% right')
-  expect(rows(container)[1]).not.toHaveTextContent('won')
+  expect(rows(container).map((r) => r.dataset.strength)).toEqual(['none', 'none'])
+  expect(container.querySelector('.after')).not.toHaveTextContent('The other')
 })
 
 it('under reduced motion bars render at their final width', () => {
@@ -51,19 +49,18 @@ it('under reduced motion bars render at their final width', () => {
   const d = fixtureIndex()
   const { container } = render(<Results data={d} />)
   const list = vsRuleRows(d, mainSolvers(d, overallOf(d)))
-  const dom = forestDomain(list)
+  const dom = forestDomain(list.slice(0, 1))
   const bar = rows(container)[0].querySelector<HTMLElement>('.bar')!
   expect(bar.style.left).toBe(at(list[0].ci[0], dom))
   expect(bar.style.width).toBe(`${(parseFloat(at(list[0].ci[1], dom)) - parseFloat(at(list[0].ci[0], dom))).toFixed(2)}%`)
 })
 
-it('the eyebrow counts the fault incidents the chart compares on', () => {
+it('the intro counts the fault incidents the chart compares on', () => {
   render(<Results data={fixtureIndex()} />)
-  expect(screen.getByText(/Across 2 recorded outages/)).toBeInTheDocument()
+  expect(screen.getByText(/on the same 2 recorded outages/)).toBeInTheDocument()
 })
 
 it('each interval says its verdict in words', () => {
   render(<Results data={fixtureIndex()} />)
   expect(screen.getByRole('img', { name: /Claude Opus 5\.5: clearly better than the rule, \+0\.90 \(95% interval \+0\.50 to \+1\.00\)/ })).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: /not distinguishable from the rule/ })).toBeInTheDocument()
 })

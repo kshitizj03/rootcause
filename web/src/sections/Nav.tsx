@@ -7,7 +7,7 @@ export function Nav() {
           <a href="#story">Investigation</a>
           <a href="#results">Results</a>
           <a href="#runs">Every run</a>
-          <a href="#method">Method</a>
+          <a href="#run-it">Run it</a>
           <a href="https://github.com/kshitizj03/rootcause">GitHub ↗</a>
         </nav>
       </header>

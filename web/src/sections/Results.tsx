@@ -8,20 +8,24 @@ const COLOUR = { clear: 'var(--ink)', suggestive: 'var(--mid)', none: 'var(--fai
 const VERDICT = { clear: 'clearly better than the rule', suggestive: 'suggestive', none: 'not distinguishable from the rule' }
 const EASE = [0.22, 1, 0.36, 1] as const
 
+// The landing page never explains the tool versions, so the usual one, V1, goes unsaid.
+const name = (s: string) => solverName(s).replace(/^V1 on /, '')
+
 export function Results({ data }: { data: IndexData }) {
   const reduced = useReducedMotion()
   const overall = overallOf(data)
-  const rows = vsRuleRows(data, mainSolvers(data, overall))
+  const all = vsRuleRows(data, mainSolvers(data, overall))
+  const standOut = all.filter((r) => strength(r) !== 'none')
+  const rows = standOut.length ? standOut : all.slice(0, 3)
+  const rest = all.length - rows.length
   const dom = forestDomain(rows)
   const rule = overall.heuristic?.accuracy_mean
   return (
     <section className="results wrap" id="results">
-      <span className="eyebrow">Across {faultIncidents(data).length} recorded outages</span>
-      <h2 className="big">{heroAnswer(rows)}</h2>
+      <p className="ask">Can an agent beat a simple rule?</p>
+      <h2 className="big">{heroAnswer(all)}</h2>
       <p className="lede">
-        Each agent's accuracy minus the rule's on the same incidents, with a 95% interval. Clearly better means the
-        interval sits right of zero and an exact permutation test, which counts repeats of the same fault once, agrees (p ≤ 0.05).
-        An interval right of zero without that is only suggestive.
+        How much more often each agent was right than the simple rule, on the same {faultIncidents(data).length} recorded outages. The line shows the uncertainty.
       </p>
       <div className="forest">
         {rows.map((r, i) => {
@@ -33,14 +37,11 @@ export function Results({ data }: { data: IndexData }) {
           return (
             <div className="frow" data-strength={st} key={r.s}>
               <div className="nm">
-                {solverName(r.s)}
+                {name(r.s)}
                 {st === 'suggestive' && <span className="tag">suggestive</span>}
-                <small>
-                  {pct(overall[r.s]?.accuracy_mean ?? 0)} right
-                  {r.wins != null && r.losses != null && ` · won ${r.wins}, lost ${r.losses}`}
-                </small>
+                <small>{pct(overall[r.s]?.accuracy_mean ?? 0)} right</small>
               </div>
-              <div className="track" role="img" aria-label={`${solverName(r.s)}: ${VERDICT[st]}, ${signed(r.mean)} (95% interval ${signed(r.ci[0])} to ${signed(r.ci[1])})`}
+              <div className="track" role="img" aria-label={`${name(r.s)}: ${VERDICT[st]}, ${signed(r.mean)} (95% interval ${signed(r.ci[0])} to ${signed(r.ci[1])})`}
                 style={{ '--c': COLOUR[st] } as React.CSSProperties}>
                 <span className="zero" style={{ left: z }} />
                 {reduced ? (
@@ -64,16 +65,16 @@ export function Results({ data }: { data: IndexData }) {
           )
         })}
         <div className="axis">
-          <span>{rule != null ? `rule: ${pct(rule)}` : ''}</span>
+          <span>{rule != null ? `rule: ${pct(rule)} right` : ''}</span>
           <span className="ends"><span>← worse than the rule</span><span>better →</span></span>
           <span />
         </div>
       </div>
-      <div className="legend">
-        <span><i style={{ background: 'var(--ink)' }} />clearly better than the rule</span>
-        <span><i style={{ background: 'var(--mid)' }} />suggestive</span>
-        <span><i style={{ background: 'var(--faint)' }} />not distinguishable</span>
-      </div>
+      <p className="after">
+        {rows.some((r) => strength(r) === 'suggestive') && '“Suggestive” means promising, not proven: there are too few outages to be sure. '}
+        {rest > 0 && `The other ${rest === 1 ? 'agent' : `${rest} agents`} can't be told apart from the rule. `}
+        <a href="results.html">See every result</a>
+      </p>
     </section>
   )
 }

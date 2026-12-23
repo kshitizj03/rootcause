@@ -21,7 +21,6 @@ export function Story({ story }: { story: StoryData }) {
             const verdict = i + 1 === last
             return (
               <div key={i} ref={(el) => refs(el, i)} className={`step${active === i + 1 ? ' on' : ''}`}>
-                <span className="eyebrow">{s.eyebrow}</span>
                 <h2><RichText html={verdict ? run.verdictTitle : s.title} /></h2>
                 <p><RichText html={verdict ? run.verdictText : s.body} /></p>
                 {s.quote && <div className="quote">{s.quote}</div>}
@@ -30,10 +29,10 @@ export function Story({ story }: { story: StoryData }) {
             )
           })}
         </div>
-        <div className="stage">
-          <ServiceMap variant="story" step={Math.min(active, 5) as 0 | 1 | 2 | 3 | 4 | 5} agentOk={run.ok} />
+        <div className="stage" data-verdict={active === last}>
+          <ServiceMap variant="story" step={story.steps[active - 1]?.map ?? 0} agentOk={run.ok} />
           <RunSwitcher runs={story.runs} selected={key} onSelect={setKey} />
-          <ToolLog run={run} visible={active >= 4} />
+          <ToolLog run={run} visible={active === last} />
         </div>
       </div>
     </div>

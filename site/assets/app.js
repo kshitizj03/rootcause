@@ -516,13 +516,13 @@ async function renderIncident() {
         category ? `${category[0]}: ${category[1]}.` : `${categoryName(data.category)}.`,
         heldout),
       h("figure", { class: "alert-quote" }, alertQuote, alertCaption)),
-    everySolver(data.id, have, runs, state.solver),
     h("div", { class: "controls" },
       h("div", { class: "pick" }, h("label", { for: "pick-solver" }, "Solver"), solverPick),
       h("div", { class: "pick" }, h("label", { for: "pick-run" }, "Run"), runPick),
       h("div", { class: "replay-buttons" }, replayButton, showButton),
       status),
-    body);
+    body,
+    everySolver(data.id, have, runs, state.solver));
 
   let timer = null;
   const stop = () => { clearTimeout(timer); timer = null; };

@@ -4,31 +4,18 @@ export const STORY: Story = {
   incident: "valkey-cart-paused",
   steps: [
     {
-      eyebrow: "01 · The fault",
+      map: 2,
       title: "The cart's database stops answering.",
-      body: "Recorded live: valkey-cart is paused inside the running shop. Nobody is told which service. The alert only says:",
+      body: "valkey-cart is paused inside a running shop. The cart slows from 2 ms to 9.3 seconds, and errors spread to checkout and payment. The alert only says:",
       quote: "“Adding items to the basket fails.”",
     },
     {
-      eyebrow: "02 · The symptom spreads",
-      title: "The loudest service is not the broken one.",
-      body: "Cart's p95 latency goes from 2 ms to 9.3 seconds, and errors reach checkout and payment. valkey-cart itself barely changes: a paused service emits almost nothing.",
+      map: 3,
+      title: 'The simple rule blames cart. <span class="bad">Wrong.</span>',
+      body: "It names whichever service changed most. Here that is the victim, not the cause.",
     },
-    {
-      eyebrow: "03 · The rule guesses",
-      title: 'The rule names cart. <span class="bad">Wrong.</span>',
-      body: "The 28-line baseline picks whichever service's fault signal rose most. On this incident that is the victim, not the cause. It is right on 59% of the 16 fault incidents.",
-    },
-    {
-      eyebrow: "04 · The agent investigates",
-      title: "It follows the failing calls.",
-      body: "It works through the tools: what changed most, cart's health, the service map, then the error traces. <strong>Every one of frontend's 74 calls to cart failed</strong>, and cart's own traces say it can't reach its storage.",
-    },
-    {
-      eyebrow: "05 · The verdict",
-      title: "The verdict",
-      body: "",
-    },
+    // The last step's words come from the run being shown.
+    { map: 5, title: "The verdict", body: "" },
   ],
   runs: [
     {
@@ -51,7 +38,7 @@ export const STORY: Story = {
       ],
       verdictTitle: 'valkey-cart. <span class="ok">Right.</span>',
       verdictText:
-        "Nemotron 3 Super names valkey-cart at 95% confidence. Honestly: this model got this incident right in <strong>2 of its 5 runs</strong>. Switch to run 3 to see one it got wrong.",
+        "The agent follows the failing calls: <strong>all 74 from frontend to cart failed</strong>, and cart can't reach its storage. Nemotron 3 Super got this right in 2 of 5 runs.",
     },
     {
       key: "b",
@@ -74,7 +61,7 @@ export const STORY: Story = {
       ],
       verdictTitle: 'cart. <span class="bad">Wrong.</span>',
       verdictText:
-        "Same model, same incident, <strong>the same clues</strong>: 74 of 74 failed calls and “can't access cart storage”. It still ranked the victim first and the cause second. Only the top answer counts.",
+        "Same model, <strong>same clues</strong>, but it ranked the victim first and the cause second. Only the top answer counts.",
     },
     {
       key: "c",
@@ -96,7 +83,7 @@ export const STORY: Story = {
       ],
       verdictTitle: 'valkey-cart. <span class="ok">Right.</span>',
       verdictText:
-        "Claude Opus 5.5 takes 10 calls and states only 75% confidence, yet it named valkey-cart in <strong>5 of its 5 runs</strong>. The rule never does.",
+        "Claude Opus 5.5 follows the same trail and names valkey-cart in <strong>5 of its 5 runs</strong>.",
     },
   ],
   facts: {

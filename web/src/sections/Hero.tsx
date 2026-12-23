@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import type { IndexData } from '../data/types'
 import { ServiceMap } from '../map/ServiceMap'
-import { faultIncidents } from '../lib/results'
 
 const ease = [0.2, 0.7, 0.2, 1] as const
 
@@ -33,21 +31,13 @@ function Fade({ tag, className, delay, children }: { tag: 'p' | 'div'; className
   )
 }
 
-export function Hero({ data }: { data: IndexData | null }) {
-  const n = data ? data.incidents.length : 20
-  const faults = data ? faultIncidents(data).length : 16
+export function Hero() {
   return (
     <section className="hero">
       <div className="hero-map" aria-hidden="true">
         <ServiceMap variant="hero" />
       </div>
       <div className="hero-copy wrap">
-        <a className="pill" href="#runs">
-          <b />
-          <span>
-            data-v4 · {n} recorded incidents<span className="pill-more"> · every run public</span>
-          </span>
-        </a>
         <h1>
           <Word delay={0.1}>Something</Word> <Word delay={0.2}>broke.</Word>
           <br />
@@ -56,15 +46,14 @@ export function Hero({ data }: { data: IndexData | null }) {
           </em>
         </h1>
         <Fade tag="p" className="sub" delay={0.9}>
-          LLM agents get the tools an SRE uses (metrics, traces and logs) on {n} incidents ({faults} outages and {n - faults} no-fault controls) recorded from a 28-service shop. A
-          28-line rule gets the same data. Both are scored against the truth.
+          RootCause gives an AI agent the metrics, traces and logs of a recorded outage and asks what caused it. Every answer is
+          checked against the truth, next to a simple rule.
         </Fade>
         <Fade tag="div" className="ctas" delay={1.1}>
           <a className="btn solid" href="#story">Watch an investigation</a>
           <a className="btn" href="#results">See the results</a>
         </Fade>
       </div>
-      <div className="scroll-hint" aria-hidden="true">scroll</div>
     </section>
   )
 }
