@@ -47,10 +47,7 @@ You can also [test your own model or agent](docs/usage.md#benchmark-your-own-mod
 3. **Let the agent investigate.** It looks through metrics, traces and logs with tools, then names the cause and its evidence.
 4. **Score it.** The rules were fixed before the first run, and every run is public, failures included.
 
-<a href="https://kshitizj03.github.io/rootcause/incident.html?id=valkey-cart-paused&solver=agent-v1-nemotron&run=2"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/replay-dark.gif">
-  <img alt="A map of the shop's services in three steps: the cart's database stops answering, the simple rule wrongly blames cart, and the agent follows the failing calls through its tools to the right answer, valkey-cart" src="docs/images/replay-light.gif">
-</picture></a>
+<a href="https://kshitizj03.github.io/rootcause/incident.html?id=valkey-cart-paused&solver=agent-v1-nemotron&run=2"><img alt="A map of the shop's services in three steps: the cart's database stops answering, the simple rule wrongly blames cart, and the agent follows the failing calls through its tools to the right answer, valkey-cart" src="docs/images/replay-dark.gif"></a>
 
 *One recorded outage: the rule blames the victim, the agent finds the cause. This agent (Nemotron 3 Super) got it right in 2 of its 5 runs. Click to replay it.*
 
