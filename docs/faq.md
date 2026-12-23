@@ -16,7 +16,7 @@ Not much. Each paired comparison rests on 16 per-incident differences, and the r
 
 ### How many models were compared?
 
-Eight. Six on free tiers, in this repo's agent loop at temperature 0: Gemini 3.5 Flash-Lite, Nemotron 3 Super, Nemotron 3.5 Super, Nemotron 3 Ultra, Nemotron 3.5 Lightning and GLM 5.3 Flash (agent v0 ran on three of them). Two frontier models, Claude Sonnet 5.5 and Opus 5.5, in Claude Code's own loop at default sampling, with agent v1's prompt and tools. "The model matters more than the tools" is a statement about the free models. On the fault incidents, the two Claude models and Nemotron 3 Ultra are clearly better than the rule; with the controls counted, only Opus is. Claude's gap over the free models mixes the model with the loop.
+Eight. Six on free tiers, in this repo's agent loop at temperature 0: Gemini 3.5 Flash-Lite, Nemotron 3 Super, Nemotron 3.5 Super, Nemotron 3 Ultra, Nemotron 3.5 Lightning and GLM 5.3 Flash (agent v0 ran on three of them). Two frontier models, Claude Sonnet 5.5 and Opus 5.5, in Claude Code's own loop at default sampling, with agent v1's prompt and tools. "The model matters more than the tools" is a statement about the free models. On the fault incidents, the two Claude models and Nemotron 3 Ultra score above the rule, but only suggestively (p = 0.06, 0.09 and 0.16 when incidents that repeat a fault are counted together); with the controls counted, only Opus's interval clears zero. Claude's gap over the free models mixes the model with the loop.
 
 ### Is the agent's comparison with the heuristic fair?
 

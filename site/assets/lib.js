@@ -117,7 +117,6 @@ export function answerText(data, overall) {
     partial: partial.join(" "), complete };
 }
 
-export const MODEL_PAIR = ["agent-v1-nemotron", "agent-v1"];   // the same agent on two models
 
 // ---------------------------------------------------------------- charts
 
@@ -161,18 +160,20 @@ export const mainSolvers = (data, overall) =>
 export function vsRuleRows(data, complete) {
   return (data.paired || [])
     .filter((p) => p.b === "heuristic" && p.ci && complete.includes(p.a))
-    .map((p) => ({ s: p.a, mean: p.mean_diff, ci: p.ci, n: p.n, p: p.p, wins: p.wins, losses: p.losses }))
+    .map((p) => ({ s: p.a, mean: p.mean_diff, ci: p.ci, n: p.n, p: p.p_family ?? p.p, wins: p.wins, losses: p.losses }))
     .sort((x, y) => y.mean - x.mean);
 }
 
-/** A comparison is clearly better only when its 95% interval lies above 0 and the permutation test agrees (p <= 0.05);
+/** A comparison is clearly better only when its 95% interval lies above 0 and the permutation test, incidents that repeat a fault
+ * flipped together, agrees (p <= 0.05);
  * an interval above 0 with a larger p is suggestive. The bootstrap is somewhat too narrow at 16 incidents, so the
  * interval alone overstates. A row without p (an older index.json) goes by the interval. */
 export const strength = (r) => (r.ci[0] <= 0 ? "none" : r.p == null || r.p <= 0.05 ? "clear" : "suggestive");
 
-/** The hero's one-line answer from the vs-rule rows, naming no vendor: none, some or all of the agents clearly better. */
+/** The hero's one-line answer from the vs-rule rows, naming no vendor: none (but some suggestively), some or all of the agents clearly better. */
 export function heroAnswer(rows) {
   const clear = rows.filter((r) => strength(r) === "clear").length;
+  if (!clear && rows.some((r) => strength(r) === "suggestive")) return "Maybe, with the strongest models.";
   return !clear ? "Not clearly." : clear < rows.length ? "Only the strongest models." : "Yes, by more than the noise.";
 }
 
@@ -219,32 +220,6 @@ export function forestDomain(rows) {
 
 /** Percentage position of value v on [lo, hi], clamped to the track. */
 export const at = (v, [lo, hi]) => `${(Math.min(1, Math.max(0, (v - lo) / (hi - lo))) * 100).toFixed(2)}%`;
-
-/** The paired comparisons (site.py, from report.PAIRS) as sentences, between complete solvers only: whether any agent
- * is clearly better or worse than the heuristic (its 95% interval wholly above or below 0), then the model pair with
- * and without the controls. null when no agent-vs-heuristic comparison has an interval. */
-export function pairedText(data, complete) {
-  const ok = (data.paired || []).filter((p) => complete.includes(p.a) && complete.includes(p.b));
-  const vsRule = ok.filter((p) => p.b === "heuristic" && p.ci);
-  if (!vsRule.length) return null;
-  const interval = (p) => `95% interval ${signed(p.ci[0])} to ${signed(p.ci[1])}`;
-  const diff = (p) => `${signed(p.mean_diff)} (${interval(p)})`;
-  const names = (ps) => and(ps.map((p) => solverName(p.a)));
-  const better = vsRule.filter((p) => p.ci[0] > 0), worse = vsRule.filter((p) => p.ci[1] < 0);
-  const best = vsRule.reduce((x, y) => (y.mean_diff > x.mean_diff ? y : x));
-  const out = [better.length
-    ? `${names(better)} ${better.length === 1 ? "is" : "are"} clearly better than the heuristic on the ${best.n} fault ` +
-      `incidents: ${better.map((p) => `${solverName(p.a)} ${diff(p)}`).join(", ")}.`
-    : `No agent is clearly better than the heuristic: on the ${best.n} fault incidents, no paired 95% interval against ` +
-      `it lies above 0 (the best is ${solverName(best.a)} at ${signed(best.mean_diff)}, ${interval(best)}).`];
-  if (worse.length) out.push(`${names(worse)} ${worse.length === 1 ? "is" : "are"} clearly worse than it.`);
-  const m = ok.find((p) => p.a === MODEL_PAIR[0] && p.b === MODEL_PAIR[1]);
-  if (m?.ci && m.with_controls?.ci) {
-    out.push(`The same agent on two models: ${solverName(m.a)} vs ${solverName(m.b)} ${diff(m)} on the fault ` +
-      `incidents, and ${diff(m.with_controls)} with the controls counted, where false alarms count too.`);
-  }
-  return out.join(" ");
-}
 
 // ---------------------------------------------------------------- incident page
 

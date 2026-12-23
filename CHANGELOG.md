@@ -9,12 +9,14 @@ The first public version: the benchmark, its two agents and the results so far.
 - Fault injection through feature flags, Docker pause and CPU caps, with guaranteed restore, an 18-minute cool-down and a 15-minute baseline.
 - Leak-proofing: sanitised traces and logs with every channel that names the fault closed, and an automated leak scan (`rootcause leak-check`).
 - Scoring rules fixed before the first run (`rootcause/score.py`), a frozen held-out split, and an evidence check (grounded, distinctive).
+- A second, stricter p-value for every paired comparison, which flips incidents that repeat a fault together. Under it no comparison reaches 0.05, so the headline is "Maybe, with the strongest models".
 
 ### Solvers
 - A 28-line change-ranking heuristic (`rootcause/heuristic.py`).
 - Agent v0 (naive tools) and agent v1 (change-aware tools: `top_changes`, `service_health`, `service_map`), on Gemini 3.5 Flash-Lite and Nemotron 3 Super, plus no-priors, vague-alert and 30-step ablations; through `eval --model`, also on Nemotron 3.5 Super, Nemotron 3 Ultra, Nemotron 3.5 Lightning and GLM 5.3 Flash.
 - `eval --model --base-url --key-env` runs a built-in agent on any OpenAI-compatible endpoint; `eval-custom` scores your own solver.
-- A Claude Code solver (`rootcause/claude_code.py`): Claude Sonnet 5.5 or Opus 5.5 in headless Claude Code on a Claude subscription, with agent v1's prompt and only the v1 tools; both beat the heuristic on fault incidents, and Opus also with the controls counted.
+- A Claude Code solver (`rootcause/claude_code.py`): Claude Sonnet 5.5 or Opus 5.5 in headless Claude Code on a Claude subscription, with agent v1's prompt and only the v1 tools; both score above the heuristic on fault incidents, suggestively.
+- Live mode (`rootcause investigate`): agent v1 on a running system's Prometheus, Jaeger and OpenSearch, read-only, with its cited evidence checked.
 - The v1 tools served over MCP (`rootcause mcp`), and optional OpenTelemetry GenAI spans of agent runs (`eval --trace`).
 - Two decision-model entry tests, Laya and Hunch (`experiments/`).
 

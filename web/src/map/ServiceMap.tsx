@@ -17,9 +17,10 @@ function describe(step: Step, agentOk: boolean): string {
   return parts.join('; ')
 }
 
-const MARKS = [
+// phone: a place inside PHONE_VIEWBOX, for the one label that would run past its right edge
+const MARKS: { cls: string; x: number; y: number; phone?: { x: number; y: number }; label: string; color: string }[] = [
   { cls: 'm-rule', x: 298, y: 207, label: '✗ rule: cart', color: 'var(--warn)' },
-  { cls: 'm-agent ok-mark', x: 470, y: 196, label: '✓ agent: valkey-cart', color: 'var(--ok)' },
+  { cls: 'm-agent ok-mark', x: 470, y: 196, phone: { x: 328, y: 168 }, label: '✓ agent: valkey-cart', color: 'var(--ok)' },
   { cls: 'm-agent bad-mark', x: 236, y: 276, label: '✗ agent: cart', color: 'var(--fault)' },
 ]
 
@@ -62,12 +63,15 @@ export function ServiceMap({ variant, step = 0, agentOk = true }: { variant: 'he
           {labelled(k) && <text x={x} y={y + 24} textAnchor="middle">{k}</text>}
         </g>
       ))}
-      {story && MARKS.map((m) => (
-        <g key={m.cls} className={`mark ${m.cls}`}>
-          <rect x={m.x} y={m.y} width={m.label.length * 7.6 + 18} height={24} fill={m.color} />
-          <text x={m.x + 9} y={m.y + 16} fill="var(--on-mark)">{m.label}</text>
-        </g>
-      ))}
+      {story && MARKS.map((m) => {
+        const { x, y } = (phone && m.phone) || m
+        return (
+          <g key={m.cls} className={`mark ${m.cls}`}>
+            <rect x={x} y={y} width={m.label.length * 7.6 + 18} height={24} fill={m.color} />
+            <text x={x + 9} y={y + 16} fill="var(--on-mark)">{m.label}</text>
+          </g>
+        )
+      })}
     </svg>
   )
 }

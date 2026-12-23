@@ -220,12 +220,6 @@ figcaption { margin-top: 0.85rem; color: var(--muted); font-size: 0.9375rem; lin
 .dotplot .f-row, .dotplot .f-axis { grid-template-columns: minmax(8rem, 15rem) minmax(0, 1fr); }
 .dotplot .f-label { padding-left: 0; }
 .dotplot .f-track { height: 2.4rem; }
-.dotplot .f-dot.lane-0 { top: 18%; }
-.dotplot .f-dot.lane-1 { top: 34%; }
-.dotplot .f-dot.lane-2 { top: 50%; }
-.dotplot .f-dot.lane-3 { top: 66%; }
-.dotplot .f-dot.lane-4 { top: 82%; }
-.dotplot .f-dot.lane-5 { top: 50%; }
 .f-grid { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--hairline); }
 .dotplot .f-row.total { border-top: 2px solid var(--ink); }
 .dotplot .f-row.total .f-name { font-size: 1.125rem; }

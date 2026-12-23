@@ -20,7 +20,8 @@ export function Results({ data }: { data: IndexData }) {
       <h2 className="big">{heroAnswer(rows)}</h2>
       <p className="lede">
         Each agent's accuracy minus the rule's on the same incidents, with a 95% interval. Clearly better means the
-        interval sits right of zero and an exact permutation test agrees; an interval right of zero without that is only suggestive.
+        interval sits right of zero and an exact permutation test, which counts repeats of the same fault once, agrees (p ≤ 0.05).
+        An interval right of zero without that is only suggestive.
       </p>
       <div className="forest">
         {rows.map((r, i) => {

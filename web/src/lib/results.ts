@@ -142,20 +142,22 @@ export function vsRuleRows(data: IndexData, complete: string[]): VsRuleRow[] {
   const rows: VsRuleRow[] = [];
   for (const p of data.paired) {
     if (p.b === "heuristic" && p.ci && complete.includes(p.a)) {
-      rows.push({ s: p.a, mean: p.mean_diff, ci: p.ci, n: p.n, p: p.p, wins: p.wins, losses: p.losses });
+      rows.push({ s: p.a, mean: p.mean_diff, ci: p.ci, n: p.n, p: p.p_family ?? p.p, wins: p.wins, losses: p.losses });
     }
   }
   return rows.sort((x, y) => y.mean - x.mean);
 }
 
-/** Clearly better only when the 95% interval lies above 0 and the permutation test agrees (p <= 0.05); above 0 with a
+/** Clearly better only when the 95% interval lies above 0 and the permutation test, incidents that repeat a fault flipped
+ * together, agrees (p <= 0.05); above 0 with a
  * larger p is suggestive. A row without p (an older index.json) goes by the interval. */
 export const strength = (r: Pick<VsRuleRow, "ci" | "p">): "clear" | "suggestive" | "none" =>
   r.ci[0] <= 0 ? "none" : r.p == null || r.p <= 0.05 ? "clear" : "suggestive";
 
-/** The hero's one-line answer, naming no vendor: none, some or all of the agents clearly better. */
+/** The hero's one-line answer, naming no vendor: none (but some suggestively), some or all of the agents clearly better. */
 export function heroAnswer(rows: VsRuleRow[]): string {
   const clear = rows.filter((r) => strength(r) === "clear").length;
+  if (!clear && rows.some((r) => strength(r) === "suggestive")) return "Maybe, with the strongest models.";
   return !clear ? "Not clearly." : clear < rows.length ? "Only the strongest models." : "Yes, by more than the noise.";
 }
 

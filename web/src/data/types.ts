@@ -33,6 +33,7 @@ export interface Pair {
   mean_diff: number;
   ci: Interval | null;
   p?: number;
+  p_family?: number;
   wins?: number;
   losses?: number;
   with_controls: { n: number; mean_diff: number; ci: Interval | null };

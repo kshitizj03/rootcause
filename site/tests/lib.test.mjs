@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   solverName, solverSub, categoryName, pct, signed, plural, num, minutes, counted, mark,
-  stripSlots, strip, answerText, pairedText, alertFor, sparkGeometry, logsLine, trimNotes, argText, evidenceText,
+  stripSlots, strip, answerText, alertFor, sparkGeometry, logsLine, trimNotes, argText, evidenceText,
   modelOf, toolsOf, isAblation, isPartial, mainSolvers, vsRuleRows, changeOf, findingRows, forestDomain, at, strength, heroAnswer,
 } from "../assets/lib.js";
 
@@ -151,31 +151,6 @@ test("headline: n falls back to scenarios without expected", () => {
   const data = { solvers: ["heuristic"], incidents: [] };
   assert.equal(answerText(data, { heuristic: { accuracy_mean: 1, scenarios: 4 } }).headline,
     "Accuracy on the 4 fault incidents: heuristic 100%.");
-});
-
-// ---------------------------------------------------------------- paired result
-
-const pair = (a, b, mean_diff, ci, with_controls = null) => ({ a, b, n: 16, mean_diff, ci, with_controls });
-
-test("paired: no agent clearly better, the best quoted, and the model pair with the controls", () => {
-  const data = { paired: [pair("agent-v1-nemotron", "heuristic", 0.08, [-0.05, 0.23]),
-    pair("agent-v1", "heuristic", -0.18, [-0.40, 0.02]),
-    pair("agent-v1-nemotron", "agent-v1", 0.26, [0.10, 0.44], { n: 20, mean_diff: 0.11, ci: [-0.09, 0.31] })] };
-  assert.equal(pairedText(data, ["heuristic", "agent-v1", "agent-v1-nemotron"]),
-    "No agent is clearly better than the heuristic: on the 16 fault incidents, no paired 95% interval against it lies " +
-    "above 0 (the best is V1 on Nemotron 3 Super at +0.08, 95% interval −0.05 to +0.23). The same agent on two models: V1 on " +
-    "Nemotron 3 Super vs V1 on Gemini Flash-Lite +0.26 (95% interval +0.10 to +0.44) on the fault incidents, and +0.11 (95% interval " +
-    "−0.09 to +0.31) with the controls counted, where false alarms count too.");
-});
-
-test("paired: an interval wholly above or below 0 is called clearly better or worse; partial solvers are left out", () => {
-  const data = { paired: [pair("agent-v0", "heuristic", 0.3, [0.1, 0.5]), pair("agent-v1", "heuristic", -0.3, [-0.5, -0.1]),
-    pair("agent-v1-vague", "heuristic", 0.9, [0.8, 1.0])] };
-  assert.equal(pairedText(data, ["heuristic", "agent-v0", "agent-v1"]),
-    "V0 on Gemini Flash-Lite is clearly better than the heuristic on the 16 fault incidents: V0 on Gemini Flash-Lite +0.30 (95% interval " +
-    "+0.10 to +0.50). V1 on Gemini Flash-Lite is clearly worse than it.");
-  assert.equal(pairedText({ paired: [pair("agent-v0", "heuristic", 0.3, null)] }, ["heuristic", "agent-v0"]), null);
-  assert.equal(pairedText({}, ["heuristic"]), null);   // an older index.json without paired rows
 });
 
 // ---------------------------------------------------------------- incident alert
@@ -344,8 +319,11 @@ test("hero: clear needs the interval above 0 and p <= 0.05; the answer names no 
   assert.equal(strength(row("x", 0.09, 0.03)), "clear");
   assert.equal(strength(row("x", 0.09, undefined)), "clear");   // an older index.json without p
   const opus = row("claude-code-opus-5.5", 0.09, 0.03), ultra = row("agent-v1@nvidia-nemotron-3-ultra-550b-a55b", 0.02, 0.09);
+  const [grouped] = vsRuleRows({ paired: [{ a: "agent-v1", b: "heuristic", n: 16, mean_diff: 0.28, ci: [0.09, 0.49], p: 0.03, p_family: 0.06 }] }, ["agent-v1"]);
+  assert.equal(strength(grouped), "suggestive");   // repeats of one fault are not independent, so p_family decides
   assert.equal(heroAnswer([opus, ultra]), "Only the strongest models.");
-  assert.equal(heroAnswer([ultra]), "Not clearly.");
+  assert.equal(heroAnswer([ultra]), "Maybe, with the strongest models.");
+  assert.equal(heroAnswer([row("x", -0.1, 0.5)]), "Not clearly.");
   assert.equal(heroAnswer([opus, row("agent-v1", 0.05, 0.01)]), "Yes, by more than the noise.");
 });
 
