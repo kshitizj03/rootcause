@@ -61,6 +61,7 @@ describe("charts", () => {
     expect(modelOf("claude-code-opus-5.5")).toBe("claude");
     expect(modelOf("agent-v1@nvidia-nemotron-3-ultra-550b-a55b")).toBe("ultra");
     expect(modelOf("agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b")).toBe("lightning");
+    expect(modelOf("agent-v1@gemini-3.1-flash-lite")).toBe("gemini31");
     expect(toolsOf("claude-code-opus-5.5")).toBeNull();
     expect(modelOf("agent-v1@qwen-9b")).toBe("other");
     expect(modelOf("my-agent")).toBe("other");

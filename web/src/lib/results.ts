@@ -27,10 +27,10 @@ const CATEGORIES: Record<string, Label> = {
 
 export const SOLVERS: Record<string, Label> = {
   heuristic: ["Heuristic", "the simple rule"],
-  "agent-v0": ["V0 on Gemini Flash-Lite", "naive tools, Gemini 3.5 Flash-Lite"],
-  "agent-v1": ["V1 on Gemini Flash-Lite", "change-aware tools, Gemini 3.5 Flash-Lite"],
-  "agent-v1-nopriors": ["V1 on Gemini Flash-Lite (no priors)", "ablation: two prompt sentences removed"],
-  "agent-v1-vague": ["V1 on Gemini Flash-Lite (vague alerts)", "ablation: one generic alert"],
+  "agent-v0": ["V0 on Gemini 3.5 Flash-Lite", "naive tools, Gemini 3.5 Flash-Lite"],
+  "agent-v1": ["V1 on Gemini 3.5 Flash-Lite", "change-aware tools, Gemini 3.5 Flash-Lite"],
+  "agent-v1-nopriors": ["V1 on Gemini 3.5 Flash-Lite (no priors)", "ablation: two prompt sentences removed"],
+  "agent-v1-vague": ["V1 on Gemini 3.5 Flash-Lite (vague alerts)", "ablation: one generic alert"],
   "agent-v0-nemotron": ["V0 on Nemotron 3 Super", "naive tools, Nemotron 3 Super"],
   "agent-v1-nemotron": ["V1 on Nemotron 3 Super", "change-aware tools, Nemotron 3 Super"],
   "agent-v1-nemotron-nopriors": ["V1 on Nemotron 3 Super (no priors)", "ablation: two prompt sentences removed"],
@@ -41,12 +41,13 @@ export const SOLVERS: Record<string, Label> = {
   "agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b": ["V1 on Nemotron 3.5 Super", "change-aware tools, Nemotron 3.5 Super"],
   "agent-v1@nvidia-nemotron-3-ultra-550b-a55b": ["V1 on Nemotron 3 Ultra", "change-aware tools, Nemotron 3 Ultra"],
   "agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b": ["V1 on Nemotron 3.5 Lightning", "change-aware tools, Nemotron 3.5 Lightning"],
+  "agent-v1@gemini-3.1-flash-lite": ["V1 on Gemini 3.1 Flash-Lite", "change-aware tools, Gemini 3.1 Flash-Lite"],
   "claude-code-sonnet-5.5": ["Claude Sonnet 5.5", "v1 prompt and tools, in Claude Code's loop"],
   "claude-code-opus-5.5": ["Claude Opus 5.5", "v1 prompt and tools, in Claude Code's loop"],
 };
 
 const GEMINI = "Gemini 3.5 Flash-Lite";
-const GEMINI_NAME = " on Gemini Flash-Lite"; // in the names; a base@model record swaps the model in
+const GEMINI_NAME = " on Gemini 3.5 Flash-Lite"; // in the names; a base@model record swaps the model in
 
 /** A built-in solver's label; a built-in one run on another model (records named base@model, the base always a
  * Gemini solver) with that model in place of Gemini; anything else (your own agent) by its record name, as custom. */
@@ -84,7 +85,7 @@ export function mark(correct: number): { cls: "hit" | "part" | "miss"; glyph: st
 }
 
 /** The model a solver runs on, for its chart colour: rule (the heuristic), gemini, nemotron, nemotron35, ultra,
- * lightning, glm, claude, or other. */
+ * lightning, gemini31, glm, claude, or other. */
 export function modelOf(s: string): string {
   if (s === "heuristic") return "rule";
   if (s.startsWith("claude-code-")) return "claude";
@@ -92,6 +93,7 @@ export function modelOf(s: string): string {
   if (/glm/i.test(model)) return "glm";
   if (/nemotron-3-ultra/i.test(model)) return "ultra";
   if (/nemotron-3\.5-lightning/i.test(model)) return "lightning";
+  if (/gemini-3\.1/i.test(model)) return "gemini31";
   if (/nemotron-3\.5/i.test(model)) return "nemotron35";
   if (model) return "other";
   if (!base.startsWith("agent")) return "other";

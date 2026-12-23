@@ -43,9 +43,12 @@ PAIRS = [("agent-v0", "heuristic"), ("agent-v1", "heuristic"), ("agent-v1", "age
          # agent v1 on a larger and a smaller Nemotron: scale with the version held, and the best free model against Claude
          ("agent-v1@nvidia-nemotron-3-ultra-550b-a55b", "heuristic"), ("agent-v1@nvidia-nemotron-3-ultra-550b-a55b", "agent-v1-nemotron"),
          ("agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b", "heuristic"), ("agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b", "agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b"),
-         ("claude-code-opus-5.5", "agent-v1@nvidia-nemotron-3-ultra-550b-a55b")]
+         ("claude-code-opus-5.5", "agent-v1@nvidia-nemotron-3-ultra-550b-a55b"),
+         # agent v1 on the older Gemini 3.1 Flash-Lite (Gemini API, eval --model): against the rule and the 3.5 it ships with
+         ("agent-v1@gemini-3.1-flash-lite", "heuristic"), ("agent-v1@gemini-3.1-flash-lite", "agent-v1")]
 FLASH_NOTE = ("A Flash vs Flash-Lite comparison is absent: Flash's free tier allows 20 requests/day and one agent run "
-              "takes about 12-15 requests (up to 17), so the Gemini agents run on `gemini-3.5-flash-lite` only. The model comparisons are instead "
+              "takes about 12-15 requests (up to 17), so the Gemini agents run on `gemini-3.5-flash-lite`, plus agent v1 on the "
+              "older `gemini-3.1-flash-lite` through `eval --model` on the same free tier. The other model comparisons are "
               "agents v0 and v1 unchanged (prompt, tools, step limit) on `nvidia/nemotron-3-super-120b-a12b` (agent-v0-nemotron, "
               "agent-v1-nemotron) and `nvidia/nemotron-3.5-super-vl-120b-a12b`, and agent v1 on `z-ai/glm-5.3-flash`, "
               "`nvidia/nemotron-3-ultra-550b-a55b` and `nvidia/nemotron-3.5-lightning-30b-a3b`, all but the first through "

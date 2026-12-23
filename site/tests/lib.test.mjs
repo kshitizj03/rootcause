@@ -71,8 +71,8 @@ test("strip slots: planned runs, or more if more were recorded", () => {
 test("strip: a tile per run, then empty tiles up to the slots", () => {
   const s = strip("agent-v0", [1, 0.5], 4);
   assert.deepEqual(s.tiles.map((m) => m && m.cls), ["hit", "part", null, null]);
-  assert.equal(s.label, "V0 on Gemini Flash-Lite: 1 of 2 runs correct, 1 partly correct, 2 not run yet");
-  assert.equal(strip("agent-v0", [], 3).label, "V0 on Gemini Flash-Lite: no runs recorded yet");
+  assert.equal(s.label, "V0 on Gemini 3.5 Flash-Lite: 1 of 2 runs correct, 1 partly correct, 2 not run yet");
+  assert.equal(strip("agent-v0", [], 3).label, "V0 on Gemini 3.5 Flash-Lite: no runs recorded yet");
   assert.deepEqual(strip("agent-v0", [], 3).tiles, [null, null, null]);
 });
 
@@ -85,7 +85,7 @@ test("headline: every batch complete, no partial note", () => {
   const data = { solvers: ["heuristic", "agent-v0"], planned_runs: { heuristic: 1, "agent-v0": 2 },
     incidents: incidents([{ heuristic: [1], "agent-v0": [1, 0] }, { heuristic: [0], "agent-v0": [1, 1] }]) };
   assert.deepEqual(answerText(data, { heuristic: row(0.59, 16), "agent-v0": row(0.41, 16) }),
-    { headline: "Accuracy on the 16 fault incidents: heuristic 59% and v0 on Gemini Flash-Lite 41%.", partial: "",
+    { headline: "Accuracy on the 16 fault incidents: heuristic 59% and v0 on Gemini 3.5 Flash-Lite 41%.", partial: "",
       complete: ["heuristic", "agent-v0"] });
 });
 
@@ -103,7 +103,7 @@ test("partial batch: incidents missing", () => {
   const data = { solvers: ["heuristic", "agent-v1"], planned_runs: { heuristic: 1, "agent-v1": 1 },
     incidents: incidents([{ heuristic: [1], "agent-v1": [1] }, { heuristic: [1], "agent-v1": [0] }]) };
   const text = answerText(data, { heuristic: row(0.5, 16), "agent-v1": row(0.6, 12) });
-  assert.equal(text.partial, "V1 on Gemini Flash-Lite is a partial batch so far (12 of 16 incidents); its 60% is not comparable yet.");
+  assert.equal(text.partial, "V1 on Gemini 3.5 Flash-Lite is a partial batch so far (12 of 16 incidents); its 60% is not comparable yet.");
   assert.equal(text.headline, "Accuracy on the 16 fault incidents: heuristic 50%.");   // a partial batch is left out
   assert.deepEqual(text.complete, ["heuristic"]);
 });
@@ -121,7 +121,7 @@ test("partial batch: fewer runs than planned on some incidents", () => {
   const data = { solvers: ["agent-v1"], planned_runs: { "agent-v1": 3 },
     incidents: incidents([{ "agent-v1": [1, 1, 1] }, { "agent-v1": [1] }]) };
   assert.equal(answerText(data, { "agent-v1": row(0.9, 16) }).partial,
-    "V1 on Gemini Flash-Lite is a partial batch so far (1–3 of 3 planned runs per incident); its 90% is not comparable yet.");
+    "V1 on Gemini 3.5 Flash-Lite is a partial batch so far (1–3 of 3 planned runs per incident); its 90% is not comparable yet.");
   assert.equal(answerText(data, { "agent-v1": row(0.9, 16) }).headline, "No batch is complete yet.");
 });
 
@@ -129,14 +129,14 @@ test("partial batch: both clauses, and an even shortfall shows one number", () =
   const data = { solvers: ["agent-v1"], planned_runs: { "agent-v1": 3 },
     incidents: incidents([{ "agent-v1": [1, 1] }, { "agent-v1": [0, 1] }]) };
   assert.equal(answerText(data, { "agent-v1": row(0.7, 10) }).partial,
-    "V1 on Gemini Flash-Lite is a partial batch so far (10 of 16 incidents, 2 of 3 planned runs per incident); its 70% is not comparable yet.");
+    "V1 on Gemini 3.5 Flash-Lite is a partial batch so far (10 of 16 incidents, 2 of 3 planned runs per incident); its 70% is not comparable yet.");
 });
 
 test("partial batch: planned_runs absent (an older index.json) counts only missing incidents", () => {
   const data = { solvers: ["agent-v1"], incidents: incidents([{ "agent-v1": [1, 1, 1] }, { "agent-v1": [1] }]) };
   assert.equal(answerText(data, { "agent-v1": row(0.9, 16) }).partial, "");
   assert.equal(answerText(data, { "agent-v1": row(0.9, 15) }).partial,
-    "V1 on Gemini Flash-Lite is a partial batch so far (15 of 16 incidents); its 90% is not comparable yet.");
+    "V1 on Gemini 3.5 Flash-Lite is a partial batch so far (15 of 16 incidents); its 90% is not comparable yet.");
 });
 
 test("partial batch: a control incident short of its planned runs counts", () => {
@@ -144,7 +144,7 @@ test("partial batch: a control incident short of its planned runs counts", () =>
     incidents: [{ category: "easy", results: { "agent-v1": [1, 1] } },
       { category: "control", results: { "agent-v1": [1] } }] };
   assert.equal(answerText(data, { "agent-v1": row(1, 16) }).partial,
-    "V1 on Gemini Flash-Lite is a partial batch so far (1–2 of 2 planned runs per incident); its 100% is not comparable yet.");
+    "V1 on Gemini 3.5 Flash-Lite is a partial batch so far (1–2 of 2 planned runs per incident); its 100% is not comparable yet.");
 });
 
 test("headline: n falls back to scenarios without expected", () => {
@@ -254,6 +254,9 @@ test("chart encoding: hue is the model, fill is the toolset", () => {
   assert.equal(modelOf("claude-code-opus-5.5"), "claude");
   assert.equal(modelOf("agent-v1@nvidia-nemotron-3-ultra-550b-a55b"), "ultra");
   assert.equal(modelOf("agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b"), "lightning");
+  assert.equal(modelOf("agent-v1@gemini-3.1-flash-lite"), "gemini31");
+  assert.deepEqual(changeOf("agent-v1@gemini-3.1-flash-lite", "agent-v1"),
+    ["Model", "Gemini 3.1 Flash-Lite instead of Gemini 3.5 Flash-Lite", "same agent: v1, change-aware tools"]);
   assert.deepEqual(changeOf("agent-v1@nvidia-nemotron-3-ultra-550b-a55b", "agent-v1-nemotron"),
     ["Model", "Nemotron 3 Ultra instead of Nemotron 3 Super", "same agent: v1, change-aware tools"]);
   assert.equal(toolsOf("claude-code-opus-5.5"), null);
@@ -299,10 +302,10 @@ test("findings: what each comparison changes, model first, with the controls int
   const complete = d.solvers.filter((s) => !isPartial(d, s, overallOf(d)));
   const rows = findingRows(d, complete);
   assert.deepEqual(rows.map((r) => r.group), ["Model", "Ablation"]);
-  assert.equal(rows[0].change, "Nemotron 3 Super instead of Gemini Flash-Lite");
+  assert.equal(rows[0].change, "Nemotron 3 Super instead of Gemini 3.5 Flash-Lite");
   assert.deepEqual(rows[0].controls, { mean: 0.11, ci: [-0.09, 0.31] });
   assert.equal(rows[1].change, "One generic alert for every incident");
-  assert.deepEqual(changeOf("agent-v1", "agent-v0"), ["Tools", "Change-aware tools, not naive", "same model: Gemini Flash-Lite"]);
+  assert.deepEqual(changeOf("agent-v1", "agent-v0"), ["Tools", "Change-aware tools, not naive", "same model: Gemini 3.5 Flash-Lite"]);
 });
 
 test("forest axis: symmetric around 0, holds every interval, positions clamp to the track", () => {

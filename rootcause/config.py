@@ -10,7 +10,7 @@ STATE_FILE = DATA / "state.json"
 SCENARIOS_DIR = ROOT / "scenarios"
 # SHA-256 of the data release archive that fetch-data accepts: the digest `rootcause pack-data` printed for the
 # published archive (release.TAG names the release)
-DATA_SHA256 = "b6bdfa48315a38787e9a0c03ddf75f614aaa5f94795ed2ba4f3afc914e7554f9"
+DATA_SHA256 = "2718e37f14e9bc3efe3e3958afde260b84303d54c74ec94120b0337ccd961255"
 
 COMPOSE_FILES = ["compose.yaml", "compose.full.yaml", "compose.observability.yaml",
                  "compose.extras.yaml", str(ROOT / "infra" / "compose.ports.yaml")]
