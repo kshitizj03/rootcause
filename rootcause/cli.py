@@ -1,4 +1,5 @@
-"""Command line: demo stack, scenario recording and checks, evaluation, report/site generation, MCP server."""
+"""Command line: live investigation, demo stack, scenario recording and checks, evaluation, report/site generation, MCP
+server."""
 import argparse
 import copy
 import importlib
@@ -173,6 +174,20 @@ def build_parser():
     cu.add_argument("--name", required=True, help="record name: data/runs/<name>/")
     cu.add_argument("--runs", type=_positive_int, default=1, help=RUNS_HELP)
     cu.add_argument("ids", nargs="*")
+    iv = sub.add_parser("investigate", help="run agent v1 on a live system (Prometheus, Jaeger, OpenSearch; read-only)")
+    iv.add_argument("--alert", required=True, help="the user-visible symptom, e.g. \"checkout is failing\"")
+    iv.add_argument("--started", default="10m", help="when it started: how long ago (5m, 2h) or an ISO 8601 time "
+                                                     "(default: 10m)")
+    iv.add_argument("--prometheus", default=config.PROM, metavar="URL")
+    iv.add_argument("--jaeger", default=config.JAEGER, metavar="URL", help="Jaeger's v3 API (usually .../api/v3), or none")
+    iv.add_argument("--opensearch", default=config.OPENSEARCH, metavar="URL", help="OpenSearch, or none")
+    iv.add_argument("--log-index", default="otel-logs-*", help="OpenSearch index pattern (default: %(default)s)")
+    iv.add_argument("--span-metrics", default="traces_span_metrics", metavar="PREFIX",
+                    help="prefix of the span metrics in Prometheus: PREFIX_calls_total (default: %(default)s)")
+    iv.add_argument("--model", help="run on this model instead of Nemotron 3 Ultra (needs --base-url and --key-env)")
+    iv.add_argument("--base-url", help="OpenAI-compatible endpoint serving --model")
+    iv.add_argument("--key-env", help="name of the environment variable holding the endpoint's API key")
+    iv.set_defaults(solver="agent-v1")  # for _model_override
     sm = sub.add_parser("summary", help="print the per-category score table for a solver's recorded runs")
     sm.add_argument("solver", help="a solver name, or any record name under data/runs (e.g. agent-v1@<model>)")
     sm.add_argument("--split", choices=["all", "tune", "heldout"], default="all")
@@ -385,6 +400,19 @@ def _model_override(args):
     return {"llm": llm, "models": [args.model], "provider": provider}
 
 
+def _investigate(args):
+    from rootcause import agent, live
+    try:
+        started = live.parse_started(args.started, now := time.time())
+        # the model first: a missing key should fail before anything is fetched
+        model = _model_override(args) or {"llm": agent.make_nvidia_client(), "models": [live.MODEL], "provider": "nvidia"}
+        _, answered = live.investigate(args.alert, started, now, model, live.Backends(
+            args.prometheus, args.jaeger, args.opensearch, args.log_index), args.span_metrics)
+    except (live.LiveError, agent.MissingKey) as e:
+        raise _Usage(str(e)) from e
+    return 0 if answered else 1  # so a script can tell a broken model from a real "insufficient evidence"
+
+
 def _unknown_ids(ids):
     """Scenario ids that are not in the library or have no recording (evaluate.run would silently skip them)."""
     found = {sid for sid, _, _ in evaluate.targets(ids)} if ids else set()
@@ -400,12 +428,24 @@ def _eval_traced(args):
             return 2
         if model:
             name, solve, stop_on = SOLVERS[args.solver](model)
+            _check_same_model(name, model)
             solve = _tagged(solve, provider=model["provider"])  # the endpoint's host only: a URL can carry keys in its query
         else:
             name, solve, stop_on = SOLVERS[args.solver]()
         return _run_batch(name, solve, args, stop_on)
     except agent.MissingKey as e:  # raised when a client is built: at the factory, or at the first model request
         raise _Usage(str(e)) from e
+
+
+def _check_same_model(name, model):
+    """Refuse to resume a batch of another model whose name makes the same directory (a/b and a-b), or of another endpoint."""
+    asked = (model["models"][0], model["provider"])
+    for f in sorted((Path(evaluate.RUNS_DIR) / name).glob("*.json")):
+        rec = json.loads(f.read_text(encoding="utf-8"))
+        twin = [m for m in rec.get("models") or [] if slug(m) == slug(asked[0]) and m.lower() != asked[0].lower()]
+        if twin or rec.get("provider", asked[1]) != asked[1]:
+            raise _Usage(f"data/runs/{name}/ holds runs of {(twin or [asked[0]])[0]} on {rec.get('provider')}, not {asked[0]} on "
+                         f"{asked[1]}: move them away first, so one batch never mixes models")
 
 
 def _tagged(solve, **tags):
@@ -521,7 +561,8 @@ def main(argv=None):
         print(f"error: {e} -- completed runs are kept", file=sys.stderr)
         return 1
     except OpenAIError as e:  # API failure after retries/fallback; the stack is fine, so no reset hint
-        print(f"model API error: {e} -- completed runs are kept; re-run the same command to resume", file=sys.stderr)
+        hint = "" if args.cmd == "investigate" else " -- completed runs are kept; re-run the same command to resume"
+        print(f"model API error: {e}{hint}", file=sys.stderr)
         return 5
     except RuntimeError as e:  # includes harness.DirtyStateError / RestoreError
         if args.cmd == "reset-flags":  # never "run reset-flags" for reset-flags' own failure
@@ -561,6 +602,8 @@ def _dispatch(args):
         return _revalidate(args)
     elif args.cmd == "resanitize":
         return _revalidate(args, resanitize=True)
+    elif args.cmd == "investigate":
+        return _investigate(args)
     elif args.cmd == "eval":
         return _eval(args)
     elif args.cmd == "eval-custom":

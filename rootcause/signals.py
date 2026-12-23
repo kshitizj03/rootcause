@@ -18,14 +18,15 @@ SIGNALS = {
 FLOORS = {"rps": 0.1, "error_ratio": 0.01, "p95_ms": 5.0, "mem_mb": 5.0, "cpu_cores": 0.02, "restarts": 1.0}
 
 
-def fetch_series(prom_range, start, end, step):
+def fetch_series(prom_range, start, end, step, queries=None, known=config.KNOWN_TARGETS):
+    """{signal: {service: points}}. queries: SIGNALS by default; known: the names to keep, None for every name (live mode)."""
     out = {}
-    for signal, (kind, query) in SIGNALS.items():
+    for signal, (kind, query) in (queries or SIGNALS).items():
         label = "service_name" if kind == "service" else "container_name"
         out[signal] = {}
         for r in prom_range(query, start, end, step):
             name = r["metric"].get(label)
-            if not name or name not in config.KNOWN_TARGETS:  # hidden services are never known targets
+            if not name or (known is not None and name not in known):  # hidden services are never known targets
                 continue
             out[signal][name] = [[float(t), float(v)] for t, v in r["values"] if math.isfinite(float(v))]
     return out

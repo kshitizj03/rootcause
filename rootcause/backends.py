@@ -1,4 +1,6 @@
-"""Thin HTTP clients for Prometheus, Jaeger (v3 API) and OpenSearch, plus pure flatteners."""
+"""Thin HTTP clients for Prometheus, Jaeger (v3 API) and OpenSearch, plus pure flatteners.
+
+`base` is the backend's URL; None means the local demo's (config)."""
 from datetime import datetime, timezone
 
 import requests
@@ -10,23 +12,23 @@ def _iso(ts):
     return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def prom_range(query, start, end, step=config.STEP_S):
-    r = requests.get(f"{config.PROM}/api/v1/query_range",
+def prom_range(query, start, end, step=config.STEP_S, base=None):
+    r = requests.get(f"{base or config.PROM}/api/v1/query_range",
                      params={"query": query, "start": start, "end": end, "step": step}, timeout=60)
     r.raise_for_status()
     return r.json()["data"]["result"]
 
 
-def jaeger_services():
-    r = requests.get(f"{config.JAEGER}/services", timeout=20)
+def jaeger_services(base=None):
+    r = requests.get(f"{base or config.JAEGER}/services", timeout=20)
     r.raise_for_status()
     return r.json().get("services", [])
 
 
-def jaeger_raw(service, start, end, limit):
+def jaeger_raw(service, start, end, limit, base=None):
     params = {"query.service_name": service, "query.num_traces": limit,
               "query.start_time_min": _iso(start), "query.start_time_max": _iso(end)}
-    r = requests.get(f"{config.JAEGER}/traces", params=params, timeout=120)
+    r = requests.get(f"{base or config.JAEGER}/traces", params=params, timeout=120)
     if r.status_code == 404:  # the v3 API answers 404 when nothing matches
         return {"result": {"resourceSpans": []}}
     r.raise_for_status()
@@ -68,12 +70,12 @@ def flatten_otlp(payload):
     return out
 
 
-def os_logs(query, start, end, size):
+def os_logs(query, start, end, size, base=None, index="otel-logs-*"):
     body = {"size": size, "sort": [{"@timestamp": "desc"}],
             "query": {"bool": {"must": [{"query_string": {"query": query}}],
                                "filter": [{"range": {"@timestamp": {"gte": int(start * 1000), "lte": int(end * 1000),
                                                                     "format": "epoch_millis"}}}]}}}
-    r = requests.post(f"{config.OPENSEARCH}/otel-logs-*/_search", json=body, timeout=60)
+    r = requests.post(f"{base or config.OPENSEARCH}/{index}/_search", json=body, timeout=60)
     r.raise_for_status()
     return [h["_source"] for h in r.json()["hits"]["hits"]]
 

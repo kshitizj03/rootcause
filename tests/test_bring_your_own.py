@@ -268,3 +268,16 @@ def test_a_model_name_without_letters_or_digits_is_a_usage_error(byo, capsys, mo
     assert cli.main(["eval", "agent-v1", "--model", model, *BYO[2:]]) == 2
     out = capsys.readouterr()
     assert "no letters or digits" in out.out + out.err
+
+
+def test_a_batch_never_resumes_another_model_or_endpoint_under_the_same_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli.evaluate, "RUNS_DIR", tmp_path)
+    d = tmp_path / "agent-v1@vendor-model-a"
+    d.mkdir()
+    (d / "a__0.json").write_text('{"models": ["vendor/model-a"], "provider": "one.example"}')
+    ask = lambda model, provider: cli._check_same_model(d.name, {"models": [model], "provider": provider})
+    ask("vendor/model-a", "one.example")  # the same batch resumes
+    with pytest.raises(cli._Usage, match="holds runs of vendor/model-a"):  # the same directory name, another model
+        ask("vendor-model-a", "one.example")
+    with pytest.raises(cli._Usage, match="one.example, not"):
+        ask("vendor/model-a", "two.example")

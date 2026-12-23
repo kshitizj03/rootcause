@@ -24,6 +24,8 @@ def changes(snap):
             if signal == "uptime_s":
                 value, base = signals.restarts(pts, *fault_w), signals.restarts(pts, *base_w)
                 signal_name, base = "restarts", base if base is not None else (0 if value is not None else None)
+                if base:  # a longer window sees more routine restarts (live mode only: a recording's is shorter)
+                    base *= max(1, (fault_w[1] - fault_w[0]) / (base_w[1] - base_w[0]))
             elif signal in FAULT_TYPE_OF:
                 stat = STAT.get(signal, "mean")
                 value, base = signals.window_stat(pts, *fault_w, stat), signals.window_stat(pts, *base_w, stat)
