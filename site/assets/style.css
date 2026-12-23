@@ -20,6 +20,9 @@
   --claude: #3F7A2E;
   --ultra: #2C5DA8;
   --lightning: #7A6A12;
+  /* how sure a result is: suggestive, then not distinguishable from the rule (clear is ink) */
+  --mid: #6F675F;
+  --faint: #A59B8D;
 
   --display: "Geist", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;   /* big headings only: it has one weight */
@@ -53,6 +56,8 @@
     --claude: #8FD27A;
     --ultra: #86AEEF;
     --lightning: #D9C35A;
+    --mid: #C9BEB0;
+    --faint: #756C62;
     color-scheme: dark;
   }
 }
@@ -115,7 +120,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; }
 }
 .lede { max-width: 62ch; margin: 1.5rem 0 0; font-size: 1.125rem; line-height: 1.55; }
 #hero-plot { margin-top: 2.25rem; max-width: 64rem; }
-#findings-plot { margin-top: 1.75rem; max-width: 64rem; }
 
 main > section + section { margin-top: clamp(4rem, 9vw, 6.5rem); }
 main > section:not(.hero) > h2 {
@@ -134,9 +138,10 @@ main > section:not(.hero) > h2 {
 .steps li::marker { font: 700 1rem var(--display); }
 .limits { padding-left: 1.25rem; margin: 0.75rem 0 0; }
 .limits li::marker { color: var(--muted); }
+.after { margin: 1rem 0 0; color: var(--muted); }
 
 .commands {
-  margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; max-width: 36rem; overflow-x: auto;
+  margin: 1.25rem 0 0; padding: 0.9rem 1.1rem; max-width: 36rem; white-space: pre-wrap;
   background: var(--wash); border-left: 3px solid var(--ink);
   font: 0.9375rem/1.65 ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
@@ -206,11 +211,17 @@ figcaption { margin-top: 0.85rem; color: var(--muted); font-size: 0.9375rem; lin
 
 /* the hero plot is the one place the site raises its voice: thicker marks, larger names */
 .hero-plot .f-row { padding-block: 0.85rem; }
+.hero-plot :is(.f-row, .f-axis, .f-scale) { grid-template-columns: minmax(10rem, 22rem) minmax(0, 1fr); }
 .hero-plot .f-name { font-size: 1.25rem; }
 .hero-plot .f-track { height: 2.25rem; }
 .hero-plot .f-bar { height: 6px; border-radius: 3px; }
 .hero-plot .f-dot { width: 1.15rem; height: 1.15rem; border-width: 3px; }
 .hero-plot .f-label > .dot { top: 0.4rem; }
+
+/* on the results page the colour says how sure the result is, as on the landing page */
+[data-page="index"] .hero-plot .f-row :is(.dot, .f-bar) { color: var(--faint); }
+[data-page="index"] .hero-plot .f-row[data-strength="suggestive"] :is(.dot, .f-bar) { color: var(--mid); }
+[data-page="index"] .hero-plot .f-row[data-strength="clear"] :is(.dot, .f-bar) { color: var(--ink); }
 
 .key { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 1.1rem 0.35rem 0; color: var(--ink); }
 .key-bar { display: inline-block; width: 1.5rem; height: 4px; border-radius: 2px; background: var(--muted); }
@@ -224,8 +235,18 @@ figcaption { margin-top: 0.85rem; color: var(--muted); font-size: 0.9375rem; lin
 .dotplot .f-row.total { border-top: 2px solid var(--ink); }
 .dotplot .f-row.total .f-name { font-size: 1.125rem; }
 
-.chart-pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 4rem); margin-top: 1.25rem; align-items: start; }
-.chart-title { font-size: 1.0625rem; line-height: 1.3; margin-bottom: 0.5rem; }
+/* the deeper charts, folded until asked for */
+.more details { border-bottom: 1px solid var(--hairline); }
+.more h2 { margin-bottom: 0.5rem; }
+.more summary { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding-block: 1.1rem; cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: "+"; grid-area: 1 / 2 / 3 / 3; align-self: center; font: 400 1.75rem/1 var(--serif); color: var(--muted); }
+.more details[open] summary::after { content: "−"; }
+.more summary h3 { font-size: 1.125rem; line-height: 1.3; }
+.more summary span { color: var(--muted); }
+.more summary:hover h3 { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.more details > :last-child { margin: 0.75rem 0 2.5rem; max-width: 64rem; }
+#coverage-plot { max-width: 40rem; }
 
 .cov { display: block; width: 100%; height: auto; }
 .cov-grid { stroke: var(--hairline); stroke-width: 1; }
@@ -319,11 +340,6 @@ tbody:first-of-type .group th { padding-top: 1rem; }
   font-family: var(--body); font-weight: 400; font-style: italic;
   font-size: 0.875rem; color: var(--muted); white-space: nowrap;
 }
-.alert {
-  display: block; max-width: 40ch; margin-top: 0.15rem;
-  font-family: var(--body); font-weight: 400;
-  font-size: 0.875rem; line-height: 1.4; color: var(--muted);
-}
 
 .truth { min-width: 9rem; font-size: 0.9375rem; }
 .cause { display: block; }
@@ -346,7 +362,7 @@ a.tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .tile.part { background: linear-gradient(135deg, var(--hit-fill) 50%, var(--miss-fill) 50%); }
 .tile.empty { border: 1px dashed var(--muted); }
 
-.num { text-align: right; }
+.num { text-align: left; }
 .acc-row th, .acc-row td { padding-top: 0.7rem; padding-bottom: 0.9rem; vertical-align: baseline; }
 .acc-row th.incident { font-weight: 600; font-size: 0.9375rem; color: var(--muted); }
 .acc { display: block; font-size: 1.375rem; font-weight: 700; line-height: 1.1; }
@@ -362,19 +378,24 @@ tfoot .total .acc { font-size: 1.75rem; }
 /* ---------------------------------------------------------------- narrow screens */
 
 @media (max-width: 800px) {
-  .chart-pair, .two-col { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
   .lede { font-size: 1.0625rem; }
   /* forest rows stack: the label over its track */
   .f-row, .f-axis, .f-scale, .dotplot .f-row, .dotplot .f-axis { grid-template-columns: minmax(0, 1fr); row-gap: 0.35rem; }
+  .hero-plot :is(.f-row, .f-axis, .f-scale) { grid-template-columns: minmax(0, 1fr); }
+  .f-tick.odd { display: none; }
+  .f-zero { top: 0; bottom: 0; }
   .f-axis .f-axis-pad, .f-scale .f-axis-pad { display: none; }
   .masthead nav { gap: 0.25rem 0.9rem; font-size: 0.875rem; }
   .scoreboard th, .scoreboard td { padding-right: 0.75rem; }
   .scoreboard th.incident { min-width: 0; width: 9.5rem; max-width: 9.5rem; padding-right: 0.6rem; border-right: 1px solid var(--hairline); }
   .incident-row th.incident { font-size: 0.9375rem; }
-  .alert { display: none; }           /* the alert is on the incident page; here the column must stay narrow */
+  .scoreboard :is(thead tr, .incident-row, .acc-row) > :nth-child(2) { display: none; }   /* the true cause is on the incident page */
+  .scoreboard.scoreboard :is(th.solver, td.runs, td.num) { min-width: 0; }
+  .scoreboard th.solver { font-size: 1rem; }
   .heldout { display: block; margin: 0.1rem 0 0; }
   .group .sub { display: block; margin: 0.15rem 0 0; white-space: normal; max-width: calc(100vw - 2 * var(--gutter)); }
 }

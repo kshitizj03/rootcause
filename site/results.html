@@ -27,10 +27,8 @@
   <a class="wordmark" href="./">RootCause</a>
   <nav aria-label="Sections">
     <a href="#results">Result</a>
-    <a href="#findings">What moved it</a>
     <a href="#every-run">Every run</a>
     <a href="#method">Method</a>
-    <a href="#reproduce">Reproduce</a>
     <a href="https://github.com/kshitizj03/rootcause">GitHub</a>
   </nav>
 </header>
@@ -39,33 +37,33 @@
   <section class="hero" id="results" aria-labelledby="headline">
     <h1 id="headline">Can an LLM agent find what broke, better than a simple rule?</h1>
     <p class="answer-line" id="answer" aria-live="polite">Loading the result.</p>
-    <p class="lede">RootCause is a benchmark and a toolset: an LLM agent reads an incident’s metrics, traces and logs through its tools and names the service that broke, and is scored against a 28-line rule that names the service whose fault signal rose most, on incidents recorded from a 28-service demo shop. The same tools are served over MCP, so any agent harness can run them. Every run is shown, failures included.</p>
+    <p class="lede">Each agent reads the metrics, traces and logs of a recorded outage and names the service that caused it. The rule just names the service that changed most.</p>
     <div id="hero-plot"><noscript><p class="status">This page needs JavaScript to draw the results.</p></noscript></div>
-  </section>
-
-  <section class="band" id="findings" aria-labelledby="findings-title">
-    <h2 id="findings-title">What moved accuracy</h2>
-    <p class="section-lede">Each row changes one thing and keeps the rest. Swapping the model moves accuracy most, and a larger model did where a newer version of the same one did not; false alarms on the no-fault controls shrink the gaps. The tools barely matter.</p>
-    <div id="findings-plot"></div>
   </section>
 
   <section class="board" id="every-run" aria-labelledby="board-title">
     <h2 id="board-title">Every run</h2>
-    <p class="section-lede">One mark per run, for every incident. Open a run to replay every tool call the agent made, what each returned, and what it answered.</p>
+    <p class="section-lede">One mark per run. Click a mark to replay what the agent did.</p>
     <div id="scoreboard" data-root>
       <p class="status">Loading results.</p>
     </div>
   </section>
 
-  <section class="band" id="by-type" aria-labelledby="by-type-title">
-    <h2 id="by-type-title">By incident type</h2>
-    <div class="chart-pair">
+  <section class="more" aria-labelledby="more-title">
+    <h2 id="more-title">Look closer</h2>
+    <details id="findings">
+      <summary><h3>What moved accuracy</h3><span>The model matters most. The tools barely matter.</span></summary>
+      <p class="section-lede">Each row changes one thing and keeps the rest.</p>
+      <div id="findings-plot"></div>
+    </details>
+    <details id="by-type">
+      <summary><h3>Accuracy by type of incident</h3><span>Easy, cross-service, silent, noisy, two-fault and healthy recordings.</span></summary>
       <div id="category-plot"></div>
-      <div>
-        <h3 class="chart-title">Does stated confidence help?</h3>
-        <div id="coverage-plot"></div>
-      </div>
-    </div>
+    </details>
+    <details id="confidence">
+      <summary><h3>Does stated confidence help?</h3><span>Mostly not: surer answers are not reliably better.</span></summary>
+      <div id="coverage-plot"></div>
+    </details>
   </section>
 
   <section class="prose" id="method" aria-labelledby="method-title">
@@ -74,30 +72,29 @@
       <div>
         <h3>How an incident is scored</h3>
         <ol class="steps">
-          <li>A fault is injected into the OpenTelemetry Demo, a shop made of 28 services, and its metrics, traces and logs are recorded. The true cause is stored separately.</li>
-          <li>Anything that could give the fault away, such as feature-flag events, log wording or delay markers, is stripped, and a scan checks every recording for leaks.</li>
-          <li>Each solver gets the same recording and the same alert. The rule names the service whose fault signal rose most. Agent v0 reads raw metric series, traces and logs; agent v1 adds a ranking of what changed, per-service health and a service map.</li>
-          <li>Answers are scored by rules fixed before the first run. The top-ranked cause must be right; on two-fault incidents each cause found earns half. A no-fault control is right only with “no incident”.</li>
-          <li>The agent’s cited evidence is checked against the telemetry: does it exist, and does it point at something unusual?</li>
+          <li>A fault is injected into a running demo shop of 28 services, and its telemetry is recorded.</li>
+          <li>Anything that names the fault is stripped, and a scan checks every recording.</li>
+          <li>Every solver gets the same recording. All but the vague-alert batches get the same alert.</li>
+          <li>Only the top answer counts. With two faults, each one found earns half. A healthy recording is right only with “no incident”.</li>
         </ol>
       </div>
       <div>
-        <h3>Honest limits</h3>
+        <h3>Limits</h3>
         <ul class="limits">
-          <li><strong>Small.</strong> Twenty incidents from one demo app, recorded on one laptop. Category results rest on two to six incidents each.</li>
-          <li><strong>Generous inputs.</strong> Every solver is told when the fault began, and several alerts hint at the area of the cause. With one generic alert instead, false alarms double.</li>
-          <li><strong>Two harnesses.</strong> Gemini 3.5 Flash-Lite, GLM 5.3 Flash and four Nemotron models run on free tiers in this repo&rsquo;s loop at temperature 0, so their spread across runs is API nondeterminism, not sampling. Claude Sonnet 5.5 and Opus 5.5 run in Claude Code&rsquo;s own loop at default sampling, so Claude against the free models mixes model and loop; Claude against the rule does not.</li>
-          <li><strong>Few incidents decide it.</strong> The leading agents (Claude, Nemotron 3 Ultra, GLM) score the same as the rule on 8 to 10 of the 16 fault incidents, so each of those comparisons rests on the other 6 to 8. A right answer can also cite the symptom’s evidence rather than the cause’s.</li>
-          <li><strong>One author.</strong> The same person built the incidents, the rule, the agent and the scoring. The <a href="https://github.com/kshitizj03/rootcause/blob/main/docs/faq.md">methodology FAQ</a> lists every known threat to validity.</li>
+          <li><strong>Small.</strong> Twenty incidents, from one demo app on one laptop. Six to eight of them decide each leading comparison.</li>
+          <li><strong>Generous inputs.</strong> Every solver is told when the fault began, and some alerts hint at the cause.</li>
+          <li><strong>Two setups.</strong> Claude runs in Claude Code and the free models in this repo’s own loop, so comparing them mixes model and setup.</li>
+          <li><strong>One author.</strong> The same person built the incidents, the rule, the agent and the scoring.</li>
         </ul>
+        <p class="after">The <a href="https://github.com/kshitizj03/rootcause/blob/main/docs/faq.md">methodology FAQ</a> lists every known weakness.</p>
       </div>
     </div>
   </section>
 
   <section class="band" id="reproduce" aria-labelledby="reproduce-title">
     <h2 id="reproduce-title">Reproduce it</h2>
-    <p class="section-lede">The recorded incidents and every run behind this page are in the <a href="https://github.com/kshitizj03/rootcause/releases/tag/data-v4">data release</a>. Three commands rescore the rule from the raw telemetry (put your own function in its place to score that); the free-tier agents need a free API key, and the Claude Code solver a Claude subscription.</p>
-    <pre class="commands" tabindex="0"><code>pip install -e .
+    <p class="section-lede">These three commands score the rule again from the <a href="https://github.com/kshitizj03/rootcause/releases/tag/data-v4">raw recordings</a>. Put your own function in its place to score that.</p>
+    <pre class="commands"><code>pip install -e .
 rootcause fetch-data
 rootcause eval-custom rootcause.heuristic:solve --name my-rule</code></pre>
   </section>

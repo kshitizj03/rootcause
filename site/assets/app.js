@@ -54,21 +54,19 @@ function truthCell(truth) {
 
 function accuracyCell(row) {
   if (!row) return h("td", { class: "num" }, h("span", { class: "acc-none" }, "not run"));
-  const lo = row.records_min, hi = row.records_max;
-  const runs = lo === hi ? plural(lo, "run") : `${lo}–${hi} runs`;
-  const spread = row.accuracy_std === null ? null : `± ${Math.round(row.accuracy_std * 100)} pts, `;
-  const missing = row.expected && row.scenarios < row.expected ? `${row.scenarios} of ${row.expected} incidents, ` : null;
-  return h("td", { class: "num" },
+  const spread = row.accuracy_std === null ? null : `± ${Math.round(row.accuracy_std * 100)} points between runs`;
+  const missing = row.expected && row.scenarios < row.expected ? `${row.scenarios} of ${row.expected} incidents` : null;
+  return h("td", { class: "num", title: spread },
     h("span", { class: "acc" }, pct(row.accuracy_mean)),
-    h("span", { class: "acc-detail" }, missing, spread, `${runs} each`));
+    missing ? h("span", { class: "acc-detail" }, missing) : null);
 }
 
-function legend() {
+function legend(gaps) {
   const item = (cls, glyph, text) => h("li", {}, h("span", { class: `tile ${cls}`, "aria-hidden": "true" }, glyph), text);
   return h("ul", { class: "legend", "aria-label": "Key" },
     item("hit", "✓", "correct"), item("miss", "✗", "wrong"),
-    item("part", "½", "partly correct (one of two causes)"), item("empty", "", "not run yet"),
-    h("li", {}, h("span", { class: "heldout" }, "held out"), "not used while developing the agents (one disclosed exception)"));
+    item("part", "½", "one of two causes"), gaps ? item("empty", "", "not run yet") : null,
+    h("li", {}, h("span", { class: "heldout" }, "held out"), "not used in development (one disclosed exception)"));
 }
 
 /** A solver's chart mark: its model's colour, filled for change-aware tools (v1), hollow for naive ones (v0). */
@@ -81,7 +79,7 @@ function forestAxis(domain) {
   return h("div", { class: "f-axis", "aria-hidden": "true" },
     h("span", { class: "f-axis-pad" }),
     h("div", { class: "f-track" }, ticks.map((v) =>
-      h("span", { class: v === 0 ? "f-tick zero" : "f-tick", style: `left:${at(v, domain)}` }, v === 0 ? "0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`))));
+      h("span", { class: v === 0 ? "f-tick zero" : Math.round(v * 10) % 2 ? "f-tick odd" : "f-tick", style: `left:${at(v, domain)}` }, v === 0 ? "0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`))));
 }
 
 /** One interval on a forest row: a bar from ci[0] to ci[1] and a dot at the mean, coloured by solver. */
@@ -102,21 +100,19 @@ function vsRulePlot(data, rows, overall) {
       h("span", { class: "f-axis-pad" }),
       h("div", { class: "f-ends" }, h("span", {}, "worse than the rule"), h("span", {}, "better than the rule"))),
     h("ul", { class: "f-rows", role: "list" }, rows.map((r) =>
-      h("li", { class: "f-row" },
+      h("li", { class: "f-row", "data-strength": strength(r) },
         h("span", { class: "f-label" }, swatch(r.s), h("span", { class: "f-name" }, solverName(r.s),
             strength(r) === "suggestive" ? h("span", { class: "tag", title: `permutation p = ${r.p.toFixed(2)}` }, "suggestive") : null),
-          h("span", { class: "f-sub" }, `${pct(overall[r.s].accuracy_mean)} of ${r.n} fault incidents`,
-            r.wins != null ? `; beat the rule on ${r.wins}, lost on ${r.losses}` : "")),
+          h("span", { class: "f-sub" }, `${pct(overall[r.s].accuracy_mean)} right`,
+            r.wins != null ? `, beat the rule on ${r.wins}, lost on ${r.losses}` : "")),
         h("div", { class: "f-track", role: "img", "aria-label": `${solverName(r.s)} minus the rule: ${diffText(r.mean, r.ci)}` +
           (r.p != null ? `, permutation p = ${r.p.toFixed(2)}${strength(r) === "suggestive" ? ", so only suggestive" : ""}` : "") },
           h("span", { class: "f-zero" }), interval(r.s, r.mean, r.ci, domain))))),
     forestAxis(domain),
-    h("figcaption", {}, `Each agent’s accuracy minus the simple rule’s (${rule ? pct(rule.accuracy_mean) : "n/a"}) on the same `,
-      `${rows[0]?.n ?? 16} fault incidents, with a 95% bootstrap interval over incidents. `,
+    h("figcaption", {}, `Accuracy minus the rule’s ${rule ? pct(rule.accuracy_mean) : "n/a"}, on the same ${rows[0]?.n ?? 16} outages. The bar is the 95% interval. `,
       rows.every((r) => r.ci[0] <= 0) ? "Every interval crosses zero: none is clearly better."
-        : "An agent is clearly better when its interval lies wholly right of zero and an exact permutation test, which counts repeats of the same " +
-          "fault once, agrees (p ≤ 0.05); an interval right of zero with a larger p is only suggestive. " +
-          "On the other incidents the agent and the rule score the same."));
+        : "Clearly better takes two things: the whole bar right of zero, and a permutation test that agrees (p ≤ 0.05) when repeats of the same " +
+          "fault count once. With only the first, it is suggestive."));
 }
 
 /** What moved accuracy: the paired comparisons that change one thing, fault-only and with the controls counted. */
@@ -168,7 +164,7 @@ function categoryPlot(data, solvers, summary) {
     h("div", { class: "f-axis", "aria-hidden": "true" }, h("span", { class: "f-axis-pad" }),
       h("div", { class: "f-track" }, [0, 0.25, 0.5, 0.75, 1].map((v) => h("span", { class: "f-tick", style: `left:${at(v, domain)}` }, pct(v))))),
     h("figcaption", {}, h("span", { class: "keys" }, solvers.map((s) => h("span", { class: "key" }, swatch(s), solverName(s)))),
-      "Accuracy is the mean over incidents of each incident’s mean score across its runs; on controls it is the share answered “no incident”."));
+      "On healthy recordings (controls), it is the share answered “no incident”."));
 }
 
 /** Accuracy vs coverage as the confidence threshold rises, one line per main agent, as an SVG in theme colours. */
@@ -189,8 +185,8 @@ function coveragePlot(data, solvers) {
     }));
   return h("figure", { class: "coverage" }, svg,
     h("figcaption", {}, h("span", { class: "keys" }, agents.map((s) => h("span", { class: "key" }, swatch(s), solverName(s)))),
-      "Across: the share of runs answered at or above a confidence threshold. Up: accuracy of those runs, counted per run over all 20 incidents. ",
-      "If stated confidence meant something, the lines would rise to the left; they mostly do not."));
+      "Across: the share of runs at or above a confidence threshold. Up: how often those runs were right, over all 20 incidents. ",
+      "If confidence meant something, the lines would rise to the left. They mostly do not."));
 }
 
 async function renderIndex() {
@@ -226,19 +222,35 @@ async function renderIndex() {
 
   const text = answerText(data, overall);
   const partialNote = text?.partial ? h("p", { class: "note partial-note" }, text.partial) : null;
-  const toggle = h("div", { class: "seg", role: "group", "aria-label": "Batches shown" },
-    h("button", { type: "button", "aria-pressed": "true", "data-set": "main" }, "Main batches"),
-    h("button", { type: "button", "aria-pressed": "false", "data-set": "all" }, "All batches, ablations and partial runs"));
+  // the rule and the agents that stand out from it first: a table that fits the page, with every other batch a click away
+  const standOut = rows.filter((r) => strength(r) !== "none");
+  const top = (standOut.length ? standOut : rows.slice(0, 3)).map((r) => r.s);
+  const sets = [["Strongest agents", main.filter((s) => s === "heuristic" || top.includes(s))], ["All agents", main],
+    ["Experiments too", data.solvers]].filter(([, list], i, all) => i === 0 || list.length > all[i - 1][1].length);
+  const toggle = h("div", { class: "seg", role: "group", "aria-label": "Agents shown" },
+    sets.map(([name], i) => h("button", { type: "button", "data-set": i }, name)));
   const board = h("div", {});
-  const draw = (set) => {
-    toggle.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === set)));
-    board.replaceChildren(set === "main" ? "" : partialNote ?? "", scoreboard(data, set === "main" ? main : data.solvers, summary));
+  const slots = stripSlots(data);
+  const gaps = data.solvers.some((s) => data.incidents.some((i) => (i.results[s] || []).length < slots[s]));
+  const draw = (k) => {
+    toggle.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.set) === k)));
+    board.replaceChildren(sets[k][1] === data.solvers ? partialNote ?? "" : "", scoreboard(data, sets[k][1], summary));
   };
-  toggle.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) draw(b.dataset.set); });
-  root.replaceChildren(h("div", { class: "board-tools" }, toggle, legend()), board);
-  draw("main");
+  toggle.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) draw(Number(b.dataset.set)); });
+  root.replaceChildren(h("div", { class: "board-tools" }, toggle, legend(gaps)), board);
+  draw(0);
   document.getElementById("generated").replaceChildren(
     `Results generated ${data.generated} from the run records with `, command("python -m rootcause site"), ".");
+  openLinked();
+  addEventListener("hashchange", openLinked);
+}
+
+/** A link to a folded section opens it; run once the page is drawn, since the charts above have moved it. */
+function openLinked() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  if (target.tagName === "DETAILS") target.open = true;
+  target.scrollIntoView();
 }
 
 /** The scoreboard table: one run strip per incident and solver, accuracy per category, for the solvers shown. */
@@ -249,8 +261,7 @@ function scoreboard(data, solvers, summary) {
   const head = h("thead", {}, h("tr", {},
     h("th", { scope: "col", class: "incident" }, "Incident"),
     h("th", { scope: "col" }, "True cause"),
-    solvers.map((s) => h("th", { scope: "col", class: "solver" },
-      solverName(s), h("span", { class: "sub" }, solverSub(s))))));
+    solvers.map((s) => h("th", { scope: "col", class: "solver", title: solverSub(s) }, solverName(s)))));
 
   const categories = [...data.categories, ...new Set(data.incidents.map((i) => i.category))]
     .filter((c, i, all) => all.indexOf(c) === i);
@@ -264,8 +275,7 @@ function scoreboard(data, solvers, summary) {
       rows.map((inc) => h("tr", { class: "incident-row" },
         h("th", { scope: "row", class: "incident" },
           h("a", { href: `incident.html?id=${encodeURIComponent(inc.id)}` }, inc.id),
-          inc.heldout ? h("span", { class: "heldout" }, "held out") : null,
-          h("span", { class: "alert" }, inc.alert)),
+          inc.heldout ? h("span", { class: "heldout" }, "held out") : null),
         truthCell(inc.truth),
         solvers.map((s) => h("td", { class: "runs" }, runStrip(s, inc.results[s] || [], slots[s], inc.id))))),
       h("tr", { class: "acc-row" },

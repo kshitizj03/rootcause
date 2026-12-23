@@ -49,10 +49,10 @@ You can also [test your own model or agent](docs/usage.md#benchmark-your-own-mod
 
 <a href="https://kshitizj03.github.io/rootcause/incident.html?id=valkey-cart-paused&solver=agent-v1-nemotron&run=2"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/replay-dark.gif">
-  <img alt="Replay of agent v1 on Nemotron investigating valkey-cart-paused, a held-out incident, step by step: the change ranking, the service map with stopped calls, error traces, then the verdict, correct, next to the simple rule's wrong answer" src="docs/images/replay-light.gif">
+  <img alt="A map of the shop's services in three steps: the cart's database stops answering, the simple rule wrongly blames cart, and the agent follows the failing calls through its tools to the right answer, valkey-cart" src="docs/images/replay-light.gif">
 </picture></a>
 
-*An agent follows failing cart calls to the paused data store behind them. It got this incident right in 2 of 5 runs.*
+*One recorded outage: the rule blames the victim, the agent finds the cause. This agent (Nemotron 3 Super) got it right in 2 of its 5 runs. Click to replay it.*
 
 ## Read more
 
