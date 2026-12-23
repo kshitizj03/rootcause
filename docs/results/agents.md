@@ -1,14 +1,14 @@
 # What helps the agent: model, tools, alert, prompt
 
-**Status: 2026-11-15.** Added: agent v1 on Nemotron 3 Ultra and on Nemotron 3.5 Lightning (5 runs on each of 20 incidents), and the finished Gemini no-priors ablation (3 runs each); records in data-v4. Added 2026-11-10: Claude Sonnet 5.5 and Opus 5.5 in Claude Code (5 runs on each of 20 incidents). Complete since 2026-10-20: agents v0 and v1 on Gemini 3.5 Flash-Lite, Nemotron 3 Super and Nemotron 3.5 Super, and agent v1 on GLM 5.3 Flash (5 runs on each of 20 incidents); the no-priors, vague-alert and 30-step ablations on Nemotron 3 Super; the vague-alert ablation on Gemini (3 runs each). Every figure below comes from [`report.md`](report.md), which marks running batches as partial and also has the per-scenario tables.
+**Status: 2026-12-23.** Added: agent v1 on Gemini 3.1 Flash-Lite (5 runs on each of 20 incidents); records in data-v5. Added 2026-11-15: agent v1 on Nemotron 3 Ultra and on Nemotron 3.5 Lightning (5 runs on each of 20 incidents), and the finished Gemini no-priors ablation (3 runs each); records in data-v4. Added 2026-11-10: Claude Sonnet 5.5 and Opus 5.5 in Claude Code (5 runs on each of 20 incidents). Complete since 2026-10-20: agents v0 and v1 on Gemini 3.5 Flash-Lite, Nemotron 3 Super and Nemotron 3.5 Super, and agent v1 on GLM 5.3 Flash (5 runs on each of 20 incidents); the no-priors, vague-alert and 30-step ablations on Nemotron 3 Super; the vague-alert ablation on Gemini (3 runs each). Every figure below comes from [`report.md`](report.md), which marks running batches as partial and also has the per-scenario tables.
 
 ## In short
 
 - **Claude scores highest against the simple rule, suggestively (added 2026-11-10, reworded 2026-12-23).** Claude Opus 5.5 and Sonnet 5.5 in Claude Code, with agent v1's prompt and tools, score 0.88 and 0.87 on fault incidents against the rule's 0.59 (+0.28, interval +0.09 to +0.49; +0.27, +0.08 to +0.50). The permutation test gives p = 0.03 and 0.05 with incidents taken as independent, but several repeat a fault; counted once, p = 0.06 and 0.09, so neither is clear. The same test leaves no comparison in `report.md` at 0.05 or below, the model comparisons included. Counting the controls, only Opus clears zero (+0.25, +0.06 to +0.45). See [Claude in Claude Code](#claude-in-claude-code).
 - **The largest free model is suggestively better than the rule on fault incidents, and not once false alarms count (added 2026-11-15).** Agent v1 on Nemotron 3 Ultra (550B, NVIDIA's free endpoint, this repo's loop at temperature 0) scores 0.81 on fault incidents: +0.22 over the heuristic (interval +0.02 to +0.44, permutation p = 0.09, or 0.16 with repeated faults counted once, so suggestive). With the controls counted, +0.15 (-0.02 to +0.35). It is not measurably below Opus (Opus +0.06, -0.09 to +0.21). See [Scale](#scale-a-larger-model-helps-where-a-newer-one-did-not).
-- **No other free-tier agent is clearly better than the simple rule, on five more models.** The best, v1 on Nemotron 3.5 Super and on GLM 5.3 Flash, score 0.14 above the heuristic on fault incidents, but every interval includes 0 (Nemotron 3.5's only just: -0.02 to +0.33), so this benchmark cannot tell them apart. Most of them also raise more false alarms on the no-fault controls.
+- **No other free-tier agent is clearly better than the simple rule, on six more models.** The best, v1 on Nemotron 3.5 Super and on GLM 5.3 Flash, score 0.14 above the heuristic on fault incidents, but every interval includes 0 (Nemotron 3.5's only just: -0.02 to +0.33), so this benchmark cannot tell them apart. Most of them also raise more false alarms on the no-fault controls.
 - **The model matters most on fault incidents.** With the same agent, tools and prompt, GLM 5.3 Flash scores 0.32 above Gemini 3.5 Flash-Lite (95% interval +0.09 to +0.56) and Nemotron 3 Super 0.26 above it (+0.10 to +0.44). Agent v0 shows the same Nemotron gap (+0.23, interval +0.04 to +0.41).
-- **A newer version of the same model does not measurably help; a larger one does.** Nemotron 3.5 Super against Nemotron 3 Super: +0.06 with agent v1 (interval -0.01 to +0.12) and +0.04 with v0 (-0.05 to +0.12). Nemotron 3 Ultra against Nemotron 3 Super, the version held: +0.14 (+0.03 to +0.27), and +0.14 (+0.04 to +0.25) with the controls counted. Going smaller costs false alarms: Nemotron 3.5 Super against 3.5 Lightning is +0.09 on fault incidents (-0.01 to +0.21) and +0.11 (+0.02 to +0.22) with the controls.
+- **A newer version of the same model does not measurably help; a larger one does.** Nemotron 3.5 Super against Nemotron 3 Super: +0.06 with agent v1 (interval -0.01 to +0.12) and +0.04 with v0 (-0.05 to +0.12). Nemotron 3 Ultra against Nemotron 3 Super, the version held: +0.14 (+0.03 to +0.27), and +0.14 (+0.04 to +0.25) with the controls counted. Going smaller costs false alarms: Nemotron 3.5 Super against 3.5 Lightning is +0.09 on fault incidents (-0.01 to +0.21) and +0.11 (+0.02 to +0.22) with the controls. On Gemini the older version scores higher, but not clearly: agent v1 on Gemini 3.1 Flash-Lite against 3.5 Flash-Lite is +0.21 on fault incidents (+0.00 to +0.44; p = 0.11, or 0.16 with repeated faults counted once) and +0.12 (-0.09 to +0.34) with the controls.
 - **Counting the controls shrinks the model gaps.** Over all 20 incidents, the 4 no-fault controls included, Nemotron v1 vs Gemini v1 falls to +0.11 (interval -0.09 to +0.31), because Nemotron raises far more false alarms (35% of control runs against Gemini's 0%). GLM vs Gemini no longer clears zero either (+0.21, interval +0.00 to +0.43).
 - **The change-aware tools do not change accuracy; they change where it comes from.** v1's tools score the same as v0's naive tools on all three models that ran both (Nemotron -0.02, Gemini -0.06, Nemotron 3.5 -0.00; every interval includes 0). On Nemotron they score higher on silent faults, two-fault incidents and controls and lower on cross-service incidents (2-6 incidents per category, no intervals); on Gemini the categories barely move. They also make the evidence checkable.
 - **Reading the alert helps, on both models tested.** Replacing each incident's alert with one generic sentence lowers fault accuracy by 0.12 on Nemotron and 0.13 on Gemini (intervals -0.25 to -0.01 and -0.27 to -0.01; permutation p = 0.09 and 0.07, or 0.16 and 0.12 with repeated faults counted once, so each alone is borderline) and raises false alarms on the controls (Nemotron 35% to 70%, Gemini 0% to 25%). Counting the controls, both drops clear zero: -0.15 (interval -0.26 to -0.05) and -0.16 (-0.29 to -0.03).
@@ -32,6 +32,7 @@ Accuracy on the 16 fault incidents, and the share of control runs answered corre
 | agent v1 | GLM 5.3 Flash | change-aware | 0.73 | 0.80 | 0.80 | 100/100 |
 | agent v1 | Nemotron 3 Ultra | change-aware | 0.81 | 0.65 | 0.80 | 100/100 |
 | agent v1 | Nemotron 3.5 Lightning | change-aware | 0.64 | 0.45 | 0.60 | 100/100 |
+| agent v1 | Gemini 3.1 Flash-Lite | change-aware | 0.62 | 0.75 | 1.00 | 100/100 |
 | agent v1, no priors | Nemotron 3 Super | change-aware | 0.67 | 0.50 | 0.67 | 100/100 |
 | agent v1, vague alert | Nemotron 3 Super | change-aware | 0.56 | 0.25 | 0.33 | 100/100 |
 | agent v1, 30-step limit | Nemotron 3 Super | change-aware | 0.63 | 0.55 | 0.73 | 100/100 |
@@ -49,6 +50,7 @@ The paired comparisons compare each solver's mean score per incident with anothe
 | Nemotron 3.5 v0 vs Nemotron v0 (newer version) | 4 / 10 / 2 | +0.04 | -0.05 to +0.12 | 0.62 | +0.09 | -0.02 to +0.21 |
 | Nemotron 3 Ultra v1 vs Nemotron v1 (larger) | 6 / 9 / 1 | +0.14 | +0.03 to +0.27 | 0.08 | +0.14 | +0.04 to +0.25 |
 | Nemotron 3.5 v1 vs Nemotron 3.5 Lightning v1 (larger) | 5 / 9 / 2 | +0.09 | -0.01 to +0.21 | 0.17 | +0.11 | +0.02 to +0.22 |
+| Gemini 3.1 v1 vs Gemini v1 (older version) | 7 / 6 / 3 | +0.21 | +0.00 to +0.44 | 0.11 | +0.12 | -0.09 to +0.34 |
 | Nemotron v1 vs heuristic | 5 / 8 / 3 | +0.08 | -0.05 to +0.23 | 0.31 | +0.01 | -0.11 to +0.15 |
 | Nemotron v0 vs heuristic | 6 / 4 / 6 | +0.10 | -0.15 to +0.35 | 0.49 | -0.01 | -0.24 to +0.23 |
 | Nemotron 3.5 v1 vs heuristic | 6 / 7 / 3 | +0.14 | -0.02 to +0.33 | 0.21 | +0.09 | -0.05 to +0.25 |
@@ -56,6 +58,7 @@ The paired comparisons compare each solver's mean score per incident with anothe
 | GLM v1 vs heuristic | 5 / 9 / 2 | +0.14 | -0.09 to +0.38 | 0.34 | +0.12 | -0.09 to +0.33 |
 | Nemotron 3 Ultra v1 vs heuristic | 6 / 8 / 2 | +0.22 | +0.02 to +0.44 | 0.09 | +0.15 | -0.02 to +0.35 |
 | Nemotron 3.5 Lightning v1 vs heuristic | 3 / 9 / 4 | +0.05 | -0.09 to +0.22 | 0.62 | -0.02 | -0.16 to +0.14 |
+| Gemini 3.1 v1 vs heuristic | 2 / 12 / 2 | +0.03 | -0.19 to +0.25 | 1.00 | +0.03 | -0.15 to +0.20 |
 | Nemotron v1 vs Nemotron v0 (tools) | 6 / 4 / 6 | -0.02 | -0.14 to +0.11 | 0.86 | +0.03 | -0.09 to +0.14 |
 | Gemini v1 vs Gemini v0 (tools) | 5 / 6 / 5 | -0.06 | -0.23 to +0.10 | 0.60 | -0.05 | -0.18 to +0.08 |
 | Nemotron 3.5 v1 vs Nemotron 3.5 v0 (tools) | 4 / 8 / 4 | -0.00 | -0.17 to +0.17 | 1.00 | +0.01 | -0.14 to +0.15 |
@@ -80,9 +83,11 @@ Gemini 3.5 Flash-Lite and Nemotron 3 Super get the same prompt, tools and step l
 | Gemini v1 | 80 | 49 (61%) | 27 of 49 | 0.29 | 0.61 |
 | Nemotron v1 | 80 | 54 (68%) | 2 of 54 | 0.63 | 0.77 |
 
-When Gemini Flash-Lite is cut off, it often concludes that nothing is wrong. That happens even when its first tool call ranked the fault first. On ad-high-cpu, `top_changes` put ad's CPU at the top (+163x), and all five v1 runs still answered "no incident" (confidence 0.8-0.95). Nemotron names its best suspect. When Gemini finishes on its own, its accuracy (0.61) is close to Nemotron v1's when cut off (0.63).
+When Gemini 3.5 Flash-Lite is cut off, it often concludes that nothing is wrong. That happens even when its first tool call ranked the fault first. On ad-high-cpu, `top_changes` put ad's CPU at the top (+163x), and all five v1 runs still answered "no incident" (confidence 0.8-0.95). Nemotron names its best suspect. When Gemini finishes on its own, its accuracy (0.61) is close to Nemotron v1's when cut off (0.63).
 
 Two more models run through the same agent confirm the size of the model effect: GLM 5.3 Flash scores 0.32 above Gemini on fault incidents (interval +0.09 to +0.56), while Nemotron 3.5 Super, a newer version of Nemotron, is not measurably better than Nemotron 3 Super (+0.06, interval -0.01 to +0.12). A model change can matter a lot; a version bump within one model family did not here.
+
+Gemini 3.1 Flash-Lite, the older version, shows the same habit from the other side. It is cut off about as often as 3.5 (69% of fault runs against 61%), but then says "no incident" in only 5 of 55 runs, against 27 of 49. It scores 0.62 on fault incidents against 3.5's 0.41, a gap this benchmark cannot confirm (interval +0.00 to +0.44), and matches the rule (0.59) almost incident for incident: 2 wins, 12 ties, 2 losses.
 
 #### Scale: a larger model helps where a newer one did not
 
@@ -149,7 +154,7 @@ The vague-alert ablation gives every incident the same alert: "Users report that
 
 v1's prompt contains two sentences: "the service the alert mentions is often NOT the cause" and "it is possible that nothing is actually wrong". Removing them changes nothing measurable on Nemotron: -0.01 on fault incidents, the same 0.50 on controls, and 4 wins and 4 losses.
 
-On Gemini (3 runs per incident), removing them moves where it errs. Fault accuracy rises from 0.41 to 0.53 (paired +0.12, interval +0.02 to +0.23, p = 0.05), because Gemini answers "no incident" on fewer fault runs: 9 of 48 (19%) against 34 of 80 (43%) with the priors, and 5 of 20 against 27 of 49 when cut off at the step limit. The cost is on the controls: false alarms go from 0% to 25% of control runs (on control-2 and control-3), and over all 20 incidents the gain shrinks to +0.04 (-0.08 to +0.16). The "nothing may be wrong" prior looks like part of why Gemini Flash-Lite gives up with "no incident" (finding 1); removing it shifts the trade-off between missed incidents and false alarms rather than adding accuracy.
+On Gemini (3 runs per incident), removing them moves where it errs. Fault accuracy rises from 0.41 to 0.53 (paired +0.12, interval +0.02 to +0.23, p = 0.05), because Gemini answers "no incident" on fewer fault runs: 9 of 48 (19%) against 34 of 80 (43%) with the priors, and 5 of 20 against 27 of 49 when cut off at the step limit. The cost is on the controls: false alarms go from 0% to 25% of control runs (on control-2 and control-3), and over all 20 incidents the gain shrinks to +0.04 (-0.08 to +0.16). The "nothing may be wrong" prior looks like part of why Gemini 3.5 Flash-Lite gives up with "no incident" (finding 1); removing it shifts the trade-off between missed incidents and false alarms rather than adding accuracy.
 
 ### 5. A bigger step budget does not help
 
@@ -167,7 +172,7 @@ With twice the budget, Nemotron mostly stops on its own: 48 of its 80 fault runs
 
 ### 6. Runs are not repeatable, and confidence is inflated
 
-Temperature 0 does not make a hosted model deterministic:
+Temperature 0 does not make most hosted models deterministic:
 
 | solver | incidents where all runs agree | pairwise agreement | mean confidence | accuracy | calibration error (ECE) |
 |---|---|---|---|---|---|
@@ -176,11 +181,13 @@ Temperature 0 does not make a hosted model deterministic:
 | Nemotron v1 | 8 of 20 | 0.66 | 0.87 | 0.64 | 0.23 |
 | Nemotron v1, vague alert | 9 of 20 | 0.58 | 0.85 | 0.49 | 0.36 |
 | Nemotron 3 Ultra v1 | 13 of 20 | 0.78 | 0.89 | 0.78 | 0.11 |
+| Gemini 3.1 Flash-Lite v1 | 20 of 20 | 1.00 | 0.90 | 0.65 | 0.25 |
 
 (Accuracy and confidence here are over every run, controls included. ECE is over 5 equal-width confidence bins.)
 
 - **A single run would be misleading.** On 12 of 20 incidents, Nemotron v1's five runs disagree on the top answer. This is why every agent batch is planned at 5 runs (3 for the Gemini ablations) and the report averages per incident before comparing.
 - **Gemini is more repeatable but more wrong.** Its runs agree more often (0.80). The agreement includes its repeated "no incident" answers (see finding 1).
+- **Gemini 3.1 Flash-Lite repeats itself exactly.** Its five runs on each incident were separate API calls, yet they made the same tool calls and gave the same answer word for word. So its 100 runs hold no more information than 20, and perfect agreement says nothing about being right: accuracy is 0.65.
 - **Every free-tier agent is overconfident.** Stated confidence is 0.2-0.4 above accuracy on most of them, about 0.1 on GLM 5.3 Flash and Nemotron 3 Ultra. The vague alert makes this worse: accuracy drops but confidence barely moves. Confidence alone is not a usable signal for when to trust an answer; the coverage curve in `report.md` shows the same.
 
 ## Claude in Claude Code
@@ -208,12 +215,12 @@ Added 2026-11-10. `rootcause/claude_code.py` runs headless Claude Code (`claude 
 
 ## Models tried
 
-Besides Gemini 3.5 Flash-Lite and Nemotron 3 Super, the agents ran unchanged (prompt, tools, step limit) on four more models through `eval --model`, all on NVIDIA's free endpoint:
+Besides Gemini 3.5 Flash-Lite and Nemotron 3 Super, the agents ran unchanged (prompt, tools, step limit) on five more models through `eval --model`, four on NVIDIA's free endpoint and one on Gemini's:
 - **Nemotron 3.5 Super** (`nvidia/nemotron-3.5-super-vl-120b-a12b`): agents v1 and v0, complete. About 90 seconds per run.
 - **GLM 5.3 Flash** (`z-ai/glm-5.3-flash`): agent v1, complete.
 - **Nemotron 3 Ultra** (`nvidia/nemotron-3-ultra-550b-a55b`): agent v1, complete (2026-10-21). About 2.3 minutes per run.
 - **Nemotron 3.5 Lightning** (`nvidia/nemotron-3.5-lightning-30b-a3b`): agent v1, complete (2026-10-21). About 40 seconds per run.
-- **Running, not in this release:** agent v1 on Gemini 3.1 Flash-Lite (`gemini-3.1-flash-lite`, Gemini endpoint), quota-bound at about 500 requests a day.
+- **Gemini 3.1 Flash-Lite** (`gemini-3.1-flash-lite`, Gemini endpoint): agent v1, complete (2026-11-15), quota-bound at about 500 requests a day.
 - **Smoke-tested only** (one incident each, 2026-10-20): `meta/muse-glimmer-30b` and `openai/gpt-oss-20b` (slow and flaky). Their single runs are not in the data release.
 - **Gemma 4 26B** (Gemini endpoint) timed out on almost every request in two attempts (2026-10-16 and 2026-10-18). Its single completed run is set aside and not reported.
 - **Not run:** GLM 5.3, DeepSeek V4.1 Flash and Gemma 4 31B on the NVIDIA endpoint, and Gemma 4 31B on the Gemini endpoint, all timed out or returned errors when tried on 2026-10-18; DeepSeek V4.1 Flash timed out again on 2026-10-19.
@@ -223,5 +230,5 @@ Besides Gemini 3.5 Flash-Lite and Nemotron 3 Super, the agents ran unchanged (pr
 - **Controls are noisy.** control-2 contains a real latency spike (payment p95 8 ms → 7.5 s) in a window with no injected fault. The scoring rules, fixed in advance, count any incident answer on a control as wrong. Every run that calls an incident there, the heuristic's included, is marked down, although the spike is real. The table above gives control accuracy without it as well.
 - **Sixteen fault incidents, one demo app.** Category numbers rest on 2-6 incidents each.
 - **Held out.** One held-out incident's v1 tool output was viewed during development; see the Provenance section of `report.md`.
-- **Temperature 0.** The 5-run spread measures nondeterminism in the model APIs, not sampling.
+- **Temperature 0.** The 5-run spread measures nondeterminism in the model APIs, not sampling. Gemini 3.1 Flash-Lite shows none, so its five runs count as one.
 - More threats to validity, in plain words, are in the [methodology FAQ](../faq.md).

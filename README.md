@@ -13,7 +13,7 @@ RootCause gives an agent the metrics, traces and logs of a recorded outage and a
 | Claude Opus 5.5 | **88%** | 85% | 6 / 0 |
 | Claude Sonnet 5.5 | 87% | 55% | 6 / 1 |
 | Nemotron 3 Ultra (free) | 81% | 65% | 6 / 2 |
-| Five smaller free models | 41% to 73% | 30% to 100% | no clear difference |
+| Six smaller free models | 41% to 73% | 30% to 100% | no clear difference |
 | **The simple rule** | 59% | 75% | |
 
 The top three look better than the rule, but 16 incidents are too few to be sure (p = 0.06 at best, counting repeats of the same fault once). [What the results mean](docs/results/agents.md)

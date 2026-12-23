@@ -12,10 +12,10 @@ export const CATEGORIES = {
 
 export const SOLVERS = {
   heuristic: ["Heuristic", "the simple rule"],
-  "agent-v0": ["V0 on Gemini Flash-Lite", "naive tools, Gemini 3.5 Flash-Lite"],
-  "agent-v1": ["V1 on Gemini Flash-Lite", "change-aware tools, Gemini 3.5 Flash-Lite"],
-  "agent-v1-nopriors": ["V1 on Gemini Flash-Lite (no priors)", "ablation: two prompt sentences removed"],
-  "agent-v1-vague": ["V1 on Gemini Flash-Lite (vague alerts)", "ablation: one generic alert"],
+  "agent-v0": ["V0 on Gemini 3.5 Flash-Lite", "naive tools, Gemini 3.5 Flash-Lite"],
+  "agent-v1": ["V1 on Gemini 3.5 Flash-Lite", "change-aware tools, Gemini 3.5 Flash-Lite"],
+  "agent-v1-nopriors": ["V1 on Gemini 3.5 Flash-Lite (no priors)", "ablation: two prompt sentences removed"],
+  "agent-v1-vague": ["V1 on Gemini 3.5 Flash-Lite (vague alerts)", "ablation: one generic alert"],
   "agent-v0-nemotron": ["V0 on Nemotron 3 Super", "naive tools, Nemotron 3 Super"],
   "agent-v1-nemotron": ["V1 on Nemotron 3 Super", "change-aware tools, Nemotron 3 Super"],
   "agent-v1-nemotron-nopriors": ["V1 on Nemotron 3 Super (no priors)", "ablation: two prompt sentences removed"],
@@ -26,12 +26,13 @@ export const SOLVERS = {
   "agent-v1@nvidia-nemotron-3.5-super-vl-120b-a12b": ["V1 on Nemotron 3.5 Super", "change-aware tools, Nemotron 3.5 Super"],
   "agent-v1@nvidia-nemotron-3-ultra-550b-a55b": ["V1 on Nemotron 3 Ultra", "change-aware tools, Nemotron 3 Ultra"],
   "agent-v1@nvidia-nemotron-3.5-lightning-30b-a3b": ["V1 on Nemotron 3.5 Lightning", "change-aware tools, Nemotron 3.5 Lightning"],
+  "agent-v1@gemini-3.1-flash-lite": ["V1 on Gemini 3.1 Flash-Lite", "change-aware tools, Gemini 3.1 Flash-Lite"],
   "claude-code-sonnet-5.5": ["Claude Sonnet 5.5", "v1 prompt and tools, in Claude Code's loop"],
   "claude-code-opus-5.5": ["Claude Opus 5.5", "v1 prompt and tools, in Claude Code's loop"],
 };
 
 const GEMINI = "Gemini 3.5 Flash-Lite";
-const GEMINI_NAME = " on Gemini Flash-Lite";   // in the names; a base@model record swaps the model in
+const GEMINI_NAME = " on Gemini 3.5 Flash-Lite";   // in the names; a base@model record swaps the model in
 
 /** [name, subtitle]: a built-in solver's label; a built-in one run on another model (eval --model, records named
  * base@model, where the base is always a Gemini solver) with that model in place of Gemini; anything else (your own
@@ -121,7 +122,7 @@ export function answerText(data, overall) {
 // ---------------------------------------------------------------- charts
 
 /** The model a solver runs on, for its chart colour: rule (the heuristic), gemini, nemotron, nemotron35, ultra,
- * lightning, glm, claude, or other. */
+ * lightning, gemini31, glm, claude, or other. */
 export function modelOf(s) {
   if (s === "heuristic") return "rule";
   if (s.startsWith("claude-code-")) return "claude";
@@ -129,6 +130,7 @@ export function modelOf(s) {
   if (/glm/i.test(model)) return "glm";
   if (/nemotron-3-ultra/i.test(model)) return "ultra";
   if (/nemotron-3\.5-lightning/i.test(model)) return "lightning";
+  if (/gemini-3\.1/i.test(model)) return "gemini31";
   if (/nemotron-3\.5/i.test(model)) return "nemotron35";
   if (model) return "other";
   if (!base.startsWith("agent")) return "other";
@@ -180,7 +182,7 @@ export function heroAnswer(rows) {
 /** What one paired comparison changes, in plain words: [group, change, held fixed]. */
 export function changeOf(a, b) {
   const model = (s) => ({ nemotron: "Nemotron 3 Super", nemotron35: "Nemotron 3.5 Super", ultra: "Nemotron 3 Ultra", lightning: "Nemotron 3.5 Lightning",
-    glm: "GLM 5.3 Flash" }[modelOf(s)] ?? "Gemini Flash-Lite");
+    gemini31: "Gemini 3.1 Flash-Lite", glm: "GLM 5.3 Flash" }[modelOf(s)] ?? "Gemini 3.5 Flash-Lite");
   const tools = (s) => (toolsOf(s) === "v0" ? "naive tools" : "change-aware tools");
   if (toolsOf(a) === toolsOf(b) && modelOf(a) !== modelOf(b) && !isAblation(a) && !isAblation(b)) {
     return ["Model", `${model(a)} instead of ${model(b)}`, `same agent: v${toolsOf(a).slice(1)}, ${tools(a)}`];
